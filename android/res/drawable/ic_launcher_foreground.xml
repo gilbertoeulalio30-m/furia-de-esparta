@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer golden shield rim -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5B83D"
+        android:strokeWidth="4.5"
+        android:pathData="M54,23 A31,31 0 1,0 54,85 A31,31 0 1,0 54,23 Z" />
+    <!-- Fiery crossed blades behind Lambda -->
+    <path
+        android:fillColor="#FF6B24"
+        android:strokeColor="#FFE08C"
+        android:strokeWidth="1.2"
+        android:pathData="M31,73 C37,63 45,53 54,44 C63,35 71,29 77,27 C75,34 69,43 60,52 C51,61 42,69 31,73 Z" />
+    <path
+        android:fillColor="#D93216"
+        android:strokeColor="#FFCE73"
+        android:strokeWidth="1.2"
+        android:pathData="M77,73 C71,63 63,53 54,44 C45,35 37,29 31,27 C33,34 39,43 48,52 C57,61 66,69 77,73 Z" />
+    <!-- Golden Spartan Lambda emblem -->
+    <path
+        android:fillColor="#FFE599"
+        android:strokeColor="#4A1A06"
+        android:strokeWidth="2.2"
+        android:strokeLineJoin="round"
+        android:pathData="M54,30 L72,76 L62,76 L54,53 L46,76 L36,76 Z" />
+    <!-- Subtle inner ember crest -->
+    <path
+        android:fillColor="#FF8B2E"
+        android:pathData="M54,39 L57,48 L51,48 Z" />
+</vector>

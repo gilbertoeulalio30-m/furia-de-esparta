@@ -2,11 +2,23 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Fúria de Esparta</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%237d190c' stroke='%23f5b83d' stroke-width='3'/%3E%3Cpath d='M16 6l6 17h-4l-2-6-2 6h-4z' fill='%23ffe08a'/%3E%3C/svg%3E">
 <style>
+  :root {
+    --sat: env(safe-area-inset-top, 0px);
+    --sar: env(safe-area-inset-right, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+    --sal: env(safe-area-inset-left, 0px);
+    --hero-color: #ff6a2b;
+  }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, button, canvas {
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
   html, body {
     width: 100%; height: 100%;
     overflow: hidden;
@@ -27,9 +39,11 @@
   .screen {
     position: fixed; inset: 0;
     display: flex; align-items: center; justify-content: center;
-    padding: 16px;
+    padding: calc(16px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal));
     z-index: 20;
     overflow-y: auto;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
   }
   .screen.hidden, .hidden { display: none !important; }
 
@@ -427,7 +441,10 @@
     padding: 20px 22px;
     width: 100%; max-width: 820px;
     max-height: 92vh;
+    max-height: 92dvh;
     overflow-y: auto;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
     box-shadow: 0 22px 60px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,215,145,0.18);
   }
   .modal-header {
@@ -588,6 +605,129 @@
   }
   .chest-row svg { width: 32px; height: 32px; flex-shrink: 0; }
 
+  .touch-only { display: none !important; }
+  body.touch-ui .touch-only { display: inline-flex !important; }
+  body.touch-ui:not(.gp-connected) #gamepadChip { display: none !important; }
+
+  #touchControls {
+    display: none;
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 15;
+    touch-action: none;
+  }
+  body.touch-ui:not(.gp-connected) #touchControls { display: block; }
+
+  .touch-btn {
+    position: fixed;
+    border-radius: 50%;
+    border: none;
+    background: radial-gradient(circle at 34% 28%, rgba(72,38,22,0.82) 0%, rgba(22,12,8,0.84) 76%);
+    color: #fff2d6;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    pointer-events: auto;
+    touch-action: none;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.58), inset 0 1px 1px rgba(255,220,160,0.22);
+    transition: transform .07s ease, opacity .14s ease, box-shadow .14s ease;
+  }
+  .touch-btn.pressed { transform: scale(0.91); }
+  .tbtn-ring {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    transform: rotate(-90deg);
+    pointer-events: none;
+  }
+  .tbtn-track { fill: none; stroke: rgba(255,220,165,0.16); stroke-width: 4; }
+  .tbtn-arc { fill: none; stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset .06s linear; }
+  .tbtn-ico { width: 24px; height: 24px; position: relative; z-index: 1; pointer-events: none; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.85)); }
+  .tbtn-lbl {
+    font-size: 9px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase;
+    position: relative; z-index: 1; pointer-events: none;
+    text-shadow: 0 1px 3px #000, 0 0 6px #000;
+    line-height: 1;
+  }
+
+  #btnTouchDash {
+    width: 78px; height: 78px;
+    right: calc(var(--sar) + 22px);
+    bottom: calc(var(--sab) + 18px);
+  }
+  #touchDashArc { stroke: #f7be59; stroke-dasharray: 219.91; stroke-dashoffset: 0; }
+  #btnTouchDash.ready {
+    box-shadow: 0 6px 22px rgba(0,0,0,0.58), 0 0 18px rgba(247,190,89,0.34), inset 0 1px 2px rgba(255,235,190,0.35);
+  }
+  #btnTouchDash.ready.icaro {
+    background: radial-gradient(circle at 34% 28%, rgba(145,58,18,0.88) 0%, rgba(36,14,8,0.88) 76%);
+    box-shadow: 0 6px 22px rgba(0,0,0,0.6), 0 0 22px rgba(255,142,40,0.62), inset 0 1px 2px rgba(255,220,145,0.45);
+  }
+  #btnTouchDash.cd { opacity: 0.78; }
+  #btnTouchDash.cd #touchDashArc { stroke: #ff9c42; }
+
+  #btnTouchRage {
+    width: 66px; height: 66px;
+    right: calc(var(--sar) + 108px);
+    bottom: calc(var(--sab) + 52px);
+    opacity: 0.84;
+  }
+  #btnTouchRage .tbtn-ico { width: 21px; height: 21px; }
+  #touchRageArc { stroke: var(--hero-color); stroke-dasharray: 182.21; stroke-dashoffset: 182.21; }
+  #btnTouchRage.ready {
+    opacity: 1;
+    background: radial-gradient(circle at 34% 28%, rgba(168,42,16,0.94) 0%, rgba(56,14,8,0.92) 76%);
+    box-shadow: 0 6px 22px rgba(0,0,0,0.6), 0 0 24px rgba(255,190,62,0.82), inset 0 0 14px rgba(255,215,96,0.38);
+    animation: pulseRage .8s infinite alternate;
+  }
+  #btnTouchRage.ready #touchRageArc { stroke: #ffe173; }
+  #btnTouchRage.active {
+    opacity: 1;
+    background: radial-gradient(circle at 34% 28%, rgba(130,36,16,0.92) 0%, rgba(34,12,8,0.9) 76%);
+    box-shadow: 0 0 22px var(--hero-color);
+  }
+
+  /* Touch HUD layout: keep bottom-left & bottom-right 100% open for thumbs */
+  body.touch-ui .xp-bar-wrap {
+    height: 14px;
+    padding-left: var(--sal);
+    padding-right: var(--sar);
+  }
+  body.touch-ui .xp-label { font-size: 9.5px; }
+  body.touch-ui .hud-top {
+    top: calc(18px + var(--sat));
+    left: calc(10px + var(--sal));
+    right: calc(10px + var(--sar));
+  }
+  body.touch-ui .hud-stats { padding: 4px 10px; font-size: 11.5px; gap: 7px; }
+  body.touch-ui .timer-pill { padding: 3px 12px; font-size: 14px; }
+  body.touch-ui .horde-pill { font-size: 9.5px; padding: 2px 7px; }
+  body.touch-ui .icon-btn { width: 40px; height: 40px; border-radius: 10px; }
+  body.touch-ui .vitals-panel {
+    position: fixed;
+    top: calc(52px + var(--sat));
+    left: calc(10px + var(--sal));
+    width: 176px; max-width: 44vw;
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  body.touch-ui #rageTrack,
+  body.touch-ui .vitals-footer { display: none; }
+  body.touch-ui .slots-panel {
+    position: fixed;
+    bottom: calc(8px + var(--sab));
+    left: 50%;
+    transform: translateX(-50%);
+    align-items: center;
+    gap: 3px;
+    pointer-events: none;
+  }
+  body.touch-ui .slot-row { gap: 3px; }
+  body.touch-ui .hud-slot { width: 26px; height: 26px; border-radius: 6px; border-width: 1.2px; }
+  body.touch-ui .hud-slot svg { width: 16px; height: 16px; }
+  body.touch-ui .slot-lvl { min-width: 13px; height: 13px; font-size: 8px; bottom: -2px; right: -2px; }
+  body.touch-ui #toast { top: calc(74px + var(--sat)); font-size: 11.5px; padding: 5px 14px; }
+  body.touch-ui .title-footer { display: none; }
+  body.touch-ui .choice-key { display: none; }
+
   @media (max-width: 720px) {
     .char-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .stage-grid, .levelup-grid, .altar-grid, .codex-grid, .build-lists { grid-template-columns: 1fr; }
@@ -595,6 +735,62 @@
     .hud-slot { width: 31px; height: 31px; }
     .hud-slot svg { width: 19px; height: 19px; }
     .vitals-panel { width: 188px; }
+  }
+
+  /* Compact mobile landscape layout (e.g. 844x390) */
+  @media (max-height: 520px) {
+    #titleScreen {
+      padding: calc(8px + var(--sat)) calc(12px + var(--sar)) calc(8px + var(--sab)) calc(12px + var(--sal));
+      justify-content: flex-start;
+      gap: 4px;
+    }
+    .gold-pill { padding: 4px 10px; font-size: 12px; gap: 6px; }
+    .chip-btn { padding: 4px 9px; font-size: 11px; }
+    .title-center { gap: 5px; margin: auto 0; }
+    .game-title { font-size: clamp(20px, 3.6vw, 30px); }
+    .game-title span { font-size: 0.48em; margin-bottom: 1px; }
+    .title-sub { font-size: 10.5px; letter-spacing: 0.1em; }
+    .hero-spacer { height: clamp(38px, 11vh, 56px); }
+    .char-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; max-width: 760px; }
+    .char-card { padding: 4px 4px; gap: 2px; border-radius: 7px; }
+    .char-card svg { width: 20px; height: 20px; }
+    .char-name { font-size: 10.5px; }
+    .char-role { font-size: 8.5px; }
+    .char-bonus { font-size: 8.5px; }
+    .stage-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 700px; }
+    .stage-card { padding: 6px 8px; border-radius: 8px; }
+    .stage-swatch { height: 4px; margin-bottom: 4px; }
+    .stage-name { font-size: 12px; margin-bottom: 1px; }
+    .stage-meta { font-size: 9.8px; }
+    .title-actions { gap: 8px; margin-top: 3px; }
+    .btn { padding: 7px 14px; font-size: 12px; }
+    .btn-primary { padding: 9px 26px; font-size: 14px; }
+    .modal-card { padding: 12px 14px; max-height: 92dvh; }
+    .modal-header { margin-bottom: 10px; }
+    .modal-title { font-size: 20px; }
+    .modal-sub { font-size: 11.5px; margin-top: 2px; }
+    .modal-footer { margin-top: 10px; gap: 7px; }
+    .stats-grid { gap: 6px; margin-bottom: 8px; }
+    .stat-box { padding: 5px; }
+    .stat-val { font-size: 15px; }
+    .build-lists { gap: 7px; margin-bottom: 8px; }
+    .build-col { padding: 7px; }
+    .build-row { font-size: 11px; padding: 2px 0; }
+    .chest-row { padding: 7px 10px; }
+  }
+  @media (max-height: 460px) {
+    .char-role { display: none; }
+    .hero-spacer { height: 50px; }
+  }
+  @media (max-height: 520px) and (min-width: 560px) {
+    .levelup-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .choice-card { padding: 9px 8px; gap: 5px; border-radius: 9px; }
+    .choice-icon { width: 40px; height: 40px; margin-top: 6px; border-radius: 9px; }
+    .choice-icon svg { width: 26px; height: 26px; }
+    .choice-name { font-size: 13px; }
+    .choice-desc { font-size: 11px; line-height: 1.3; }
+    .choice-syn { font-size: 9.8px; padding: 3px 6px; }
+    .choice-tag { top: 6px; right: 6px; font-size: 9px; padding: 1px 6px; }
   }
 </style>
 </head>
@@ -610,6 +806,8 @@
     </div>
     <div class="top-toggles">
       <span id="gamepadChip" class="chip-btn" style="cursor:default">Controle: Desconectado</span>
+      <button id="btnJoyTitle" class="chip-btn touch-only" type="button">Analógico: Flutuante</button>
+      <button id="btnVibTitle" class="chip-btn touch-only active" type="button">Vibração: ON</button>
       <button id="btnPerfTitle" class="chip-btn" type="button">Modo Ultra-Leve: OFF</button>
       <button id="btnMuteTitle" class="chip-btn" type="button">Som: ON</button>
     </div>
@@ -698,6 +896,31 @@
       <div class="slot-row" id="relicSlots"></div>
     </div>
   </div>
+
+  <div id="touchControls" aria-hidden="true">
+    <button id="btnTouchRage" class="touch-btn" type="button" aria-label="Fúria Espartana">
+      <svg class="tbtn-ring" viewBox="0 0 68 68">
+        <circle class="tbtn-track" cx="34" cy="34" r="29"/>
+        <circle class="tbtn-arc" id="touchRageArc" cx="34" cy="34" r="29"/>
+      </svg>
+      <svg class="tbtn-ico" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2c1.2 4.2 5.5 6.4 5.5 11.2A5.5 5.5 0 0 1 6.5 13.2c0-2.6 1.5-4.8 3-6.5-.1 1.6.5 2.9 1.6 3.5C11.1 7.6 11.5 4.8 12 2z" fill="#ff9436" stroke="#fff0b8" stroke-width="1.4" stroke-linejoin="round"/>
+      </svg>
+      <span class="tbtn-lbl" id="touchRageTxt">0%</span>
+    </button>
+
+    <button id="btnTouchDash" class="touch-btn ready" type="button" aria-label="Esquiva">
+      <svg class="tbtn-ring" viewBox="0 0 80 80">
+        <circle class="tbtn-track" cx="40" cy="40" r="35"/>
+        <circle class="tbtn-arc" id="touchDashArc" cx="40" cy="40" r="35"/>
+      </svg>
+      <svg class="tbtn-ico" viewBox="0 0 24 24" fill="none">
+        <path d="M4 15l5.5-6L13 12l4.5-6L20 9.5 13.5 18 9 14l-5 1z" fill="#ffe18c" stroke="#6c3108" stroke-width="1.1" stroke-linejoin="round"/>
+        <path d="M3 10h4M2 14h3" stroke="#ffb85a" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <span class="tbtn-lbl" id="touchDashTxt">ESQUIVA</span>
+    </button>
+  </div>
 </div>
 
 <div id="toast" class="hidden"></div>
@@ -775,6 +998,8 @@
     <div class="build-lists" id="pauseBuild"></div>
     <div class="modal-footer">
       <button id="btnResume" class="btn btn-primary" type="button">Continuar</button>
+      <button id="btnJoyPause" class="btn btn-sm touch-only" type="button">Analógico: Flutuante</button>
+      <button id="btnVibPause" class="btn btn-sm touch-only" type="button">Vibração: ON</button>
       <button id="btnPerfPause" class="btn btn-sm" type="button">Ultra-Leve: OFF</button>
       <button id="btnMutePause" class="btn btn-sm" type="button">Som: ON</button>
       <button id="btnRestartPause" class="btn btn-sm" type="button">Reiniciar</button>
@@ -819,6 +1044,8 @@
       selectedChar: 'kratos',
       ultraLight: false,
       muted: false,
+      joystickMode: 'floating',
+      haptics: true,
       upgrades: {
         forca: 0,
         vitalidade: 0,
@@ -841,6 +1068,8 @@
     if (raw.selectedChar && CHAR_MAP[raw.selectedChar]) base.selectedChar = raw.selectedChar;
     base.ultraLight = !!raw.ultraLight;
     base.muted = !!raw.muted;
+    base.joystickMode = raw.joystickMode === 'fixed' ? 'fixed' : 'floating';
+    base.haptics = raw.haptics !== false;
     if (raw.upgrades && typeof raw.upgrades === 'object') {
       for (const k of Object.keys(base.upgrades)) {
         const max = ALTAR_DEFS.find(a => a.id === k)?.max || 5;
@@ -850,11 +1079,26 @@
     return base;
   }
 
+  function getAndroidBridge() {
+    return (window.AndroidBridge && typeof window.AndroidBridge === 'object') ? window.AndroidBridge : null;
+  }
+
   function readLocal(k) {
+    const ab = getAndroidBridge();
+    if (ab && typeof ab.loadSave === 'function') {
+      try {
+        const s = ab.loadSave();
+        if (s && s.length > 2) return s;
+      } catch (_) {}
+    }
     try { return window.localStorage.getItem(k); } catch (_) { return memoryStore[k] || null; }
   }
   function writeLocal(k, v) {
     try { window.localStorage.setItem(k, v); } catch (_) { memoryStore[k] = v; }
+    const ab = getAndroidBridge();
+    if (ab && typeof ab.writeSave === 'function') {
+      try { ab.writeSave(v); } catch (_) {}
+    }
   }
 
   let saveTimer = null;
@@ -1276,12 +1520,22 @@
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d', { alpha: false });
   let viewW = 1280, viewH = 720, dpr = 1;
+  let camScale = 1, worldW = 1280, worldH = 720;
+  const androidInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+
+  function getSafeInsets() {
+    return androidInsets;
+  }
 
   function resizeCanvas() {
     const w = window.innerWidth || 1280;
     const h = window.innerHeight || 720;
     dpr = saveData.ultraLight ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     viewW = w; viewH = h;
+    const minDim = Math.min(w, h);
+    camScale = minDim < 620 ? Math.max(0.62, Math.min(1, Math.min(w / 960, h / 560))) : 1;
+    worldW = w / camScale;
+    worldH = h / camScale;
     canvas.width = Math.max(1, Math.floor(w * dpr));
     canvas.height = Math.max(1, Math.floor(h * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1355,8 +1609,76 @@
   }
 
   // ==================== INPUT HANDLING ====================
+  let touchUI = false;
+  function setTouchUI(on) {
+    touchUI = !!on;
+    document.body.classList.toggle('touch-ui', touchUI);
+  }
+  function detectInitialTouchUI() {
+    const hasBridge = !!getAndroidBridge();
+    let coarse = false;
+    try { coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches; } catch (_) {}
+    if (hasBridge || coarse) setTouchUI(true);
+  }
+
+  function triggerHaptic(ms = 18, amp = 140) {
+    if (!saveData.haptics) return;
+    const ab = getAndroidBridge();
+    if (ab && typeof ab.vibrate === 'function') {
+      try { ab.vibrate(Math.max(8, Math.round(ms)), Math.max(1, Math.min(255, Math.round(amp)))); return; } catch (_) {}
+    }
+    if (touchUI && typeof navigator.vibrate === 'function') {
+      try { navigator.vibrate(Math.max(8, Math.round(ms))); } catch (_) {}
+    }
+  }
+
   const keys = new Set();
-  const pointer = { active: false, id: null, startX: 0, startY: 0, dx: 0, dy: 0 };
+  const pointer = {
+    active: false, id: null,
+    baseX: 0, baseY: 0, knobX: 0, knobY: 0,
+    dx: 0, dy: 0, maxR: 54, dead: 6
+  };
+  function resetPointer() {
+    pointer.active = false;
+    pointer.id = null;
+    pointer.dx = 0;
+    pointer.dy = 0;
+    pointer.knobX = pointer.baseX;
+    pointer.knobY = pointer.baseY;
+  }
+  function getFixedJoystickCenter() {
+    const ins = getSafeInsets();
+    return {
+      x: Math.max(pointer.maxR + 10, ins.left + 84),
+      y: Math.min(viewH - pointer.maxR - 10, viewH - ins.bottom - 84)
+    };
+  }
+  function updatePointerVector(clientX, clientY) {
+    let dx = clientX - pointer.baseX;
+    let dy = clientY - pointer.baseY;
+    let dist = Math.hypot(dx, dy);
+    if (saveData.joystickMode !== 'fixed' && dist > pointer.maxR) {
+      const shift = dist - pointer.maxR;
+      pointer.baseX = Math.max(pointer.maxR + 6, Math.min(viewW - pointer.maxR - 6, pointer.baseX + (dx / dist) * shift));
+      pointer.baseY = Math.max(pointer.maxR + 6, Math.min(viewH - pointer.maxR - 6, pointer.baseY + (dy / dist) * shift));
+      dx = clientX - pointer.baseX;
+      dy = clientY - pointer.baseY;
+      dist = Math.hypot(dx, dy);
+    }
+    if (dist <= pointer.dead) {
+      pointer.dx = 0; pointer.dy = 0;
+      pointer.knobX = pointer.baseX;
+      pointer.knobY = pointer.baseY;
+    } else {
+      const norm = Math.min(1, (dist - pointer.dead) / (pointer.maxR - pointer.dead));
+      const mag = Math.min(1, Math.pow(norm, 0.78));
+      pointer.dx = (dx / dist) * mag;
+      pointer.dy = (dy / dist) * mag;
+      const visR = Math.min(dist, pointer.maxR);
+      pointer.knobX = pointer.baseX + (dx / dist) * visR;
+      pointer.knobY = pointer.baseY + (dy / dist) * visR;
+    }
+  }
 
   window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
@@ -1392,29 +1714,44 @@
   });
 
   window.addEventListener('keyup', (e) => { keys.delete(e.key.toLowerCase()); });
-  window.addEventListener('blur', () => { keys.clear(); pointer.active = false; pointer.dx = 0; pointer.dy = 0; });
+  window.addEventListener('blur', () => { keys.clear(); resetPointer(); });
+  document.addEventListener('touchstart', () => ensureAudio(), { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state.mode === 'playing') {
+      resetPointer();
+      togglePause(true);
+    }
+  });
 
   canvas.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') setTouchUI(true);
     ensureAudio();
     window.focus();
-    if (state.mode !== 'playing') return;
-    pointer.active = true; pointer.id = e.pointerId;
-    pointer.startX = e.clientX; pointer.startY = e.clientY;
-    pointer.dx = 0; pointer.dy = 0;
+    if (state.mode !== 'playing' || pointer.active) return;
+    e.preventDefault();
+    pointer.active = true;
+    pointer.id = e.pointerId;
+    if (saveData.joystickMode === 'fixed') {
+      const fc = getFixedJoystickCenter();
+      pointer.baseX = fc.x;
+      pointer.baseY = fc.y;
+      updatePointerVector(e.clientX, e.clientY);
+    } else {
+      pointer.baseX = Math.max(pointer.maxR + 8, Math.min(viewW - pointer.maxR - 8, e.clientX));
+      pointer.baseY = Math.max(pointer.maxR + 8, Math.min(viewH - pointer.maxR - 8, e.clientY));
+      pointer.knobX = pointer.baseX;
+      pointer.knobY = pointer.baseY;
+      pointer.dx = 0;
+      pointer.dy = 0;
+    }
   });
   window.addEventListener('pointermove', (e) => {
     if (!pointer.active || e.pointerId !== pointer.id) return;
-    const dx = e.clientX - pointer.startX;
-    const dy = e.clientY - pointer.startY;
-    const d = Math.hypot(dx, dy);
-    if (d > 6) {
-      const m = Math.min(d, 56);
-      pointer.dx = (dx / d) * (m / 56);
-      pointer.dy = (dy / d) * (m / 56);
-    }
-  });
+    if (e.cancelable) e.preventDefault();
+    updatePointerVector(e.clientX, e.clientY);
+  }, { passive: false });
   function endPointer(e) {
-    if (e.pointerId === pointer.id) { pointer.active = false; pointer.dx = 0; pointer.dy = 0; }
+    if (e.pointerId === pointer.id) resetPointer();
   }
   window.addEventListener('pointerup', endPointer);
   window.addEventListener('pointercancel', endPointer);
@@ -1433,6 +1770,7 @@
   };
 
   function updateGamepadChip() {
+    document.body.classList.toggle('gp-connected', gamepad.connected);
     const chip = document.getElementById('gamepadChip');
     if (!chip) return;
     if (gamepad.connected) {
@@ -1494,6 +1832,11 @@
   }
 
   function rumbleGamepad(duration = 120, weak = 0.35, strong = 0.45) {
+    if (touchUI || getAndroidBridge()) {
+      const amp = Math.round(Math.min(255, Math.max(45, strong * 235)));
+      const ms = Math.min(90, Math.max(12, Math.round(duration * 0.35)));
+      triggerHaptic(ms, amp);
+    }
     if (!gamepad.connected || typeof navigator.getGamepads !== 'function') return;
     try {
       const pads = navigator.getGamepads();
@@ -1709,6 +2052,7 @@
     toastText: '',
     toastTimer: 0,
     chainAnim: 0,
+    wasRageReady: false,
     player: null,
     weapons: [],
     relics: [],
@@ -1766,7 +2110,7 @@
       baseSpeed: ch.speed * (1 + up.agilidade * 0.05),
       walkPhase: 0,
       invuln: 0,
-      dashCd: 0, dashTime: 0, dashX: 0, dashY: 0,
+      dashCd: 0, dashMaxCd: 2.4, dashTime: 0, dashX: 0, dashY: 0,
       rage: 0, rageTime: 0,
       swingPhase: 0,
       swingSide: 1,
@@ -1862,6 +2206,9 @@
     state.shake = 0; state.flash = 0; state.hitStop = 0;
     state.toastTimer = 0;
     const ch = CHAR_MAP[state.charId] || CHARACTERS[0];
+    document.documentElement.style.setProperty('--hero-color', ch.color || '#ff6a2b');
+    state.wasRageReady = false;
+    resetPointer();
     state.player = makePlayer();
     state.weapons = [{ id: ch.weapon, lvl: 1, evolved: false }];
     state.relics = [];
@@ -1936,6 +2283,7 @@
     p.dashTime = 0.2;
     p.dashSpeed = 680 * dst.dashSpeedMult;
     p.dashCd = 2.4 * dst.dashCdMult;
+    p.dashMaxCd = p.dashCd;
     p.invuln = Math.max(p.invuln, 0.28);
     spawnParticles(p.x, p.y, '#ff9d3b', 9, 140, 3.6, 0.32);
     if (dst.icaroLvl > 0) {
@@ -2005,6 +2353,7 @@
       state.activeBoss = e;
       showToast(`CHEFE: ${bossDef.name.toUpperCase()}!`, 3.2);
       SFX.boss();
+      triggerHaptic(45, 200);
     } else {
       const defs = {
         esqueleto: { hp: 24, speed: 76, dmg: 9, r: 13, xp: 8, gold: 1, color: '#cfc4b2' },
@@ -2051,7 +2400,7 @@
     let pick = pool[Math.floor(Math.random() * (state.level >= 8 || state.time > 180 ? 4 : state.level >= 4 || state.time > 70 ? 3 : 2))];
     if (reason === 'level' && state.level >= 12) pick = pool[3];
     const count = Math.min(saveData.ultraLight ? 30 : 52, 22 + state.level * 2);
-    const rd = Math.hypot(viewW, viewH) * 0.48 + 30;
+    const rd = Math.hypot(worldW, worldH) * 0.48 + 30;
     for (let i = 0; i < count; i++) {
       const a = (Math.PI * 2 * i) / count + Math.random() * 0.14;
       spawnEnemy(pick.type, state.player.x + Math.cos(a) * rd, state.player.y + Math.sin(a) * rd, false, null, true);
@@ -2059,6 +2408,7 @@
     state.shake = Math.max(state.shake, 9);
     showToast(`⚠ ENXAME: ${pick.label}`, 3.0);
     SFX.boss();
+    triggerHaptic(45, 200);
   }
 
   function updateSpawning(dt) {
@@ -2067,7 +2417,7 @@
       const next = BOSS_SCHEDULE[state.bossIdx];
       if (state.time >= next.time) {
         const a = Math.random() * Math.PI * 2;
-        const d = Math.max(viewW, viewH) * 0.56 + 60;
+        const d = Math.max(worldW, worldH) * 0.56 + 60;
         spawnEnemy('boss', state.player.x + Math.cos(a) * d, state.player.y + Math.sin(a) * d, false, next);
         state.bossIdx++;
       }
@@ -2104,7 +2454,7 @@
       const isElite = state.time > 65 && state.eliteCooldown <= 0 && activeElites < 1 && Math.random() < eliteChance;
       if (isElite) state.eliteCooldown = 35;
       const a = Math.random() * Math.PI * 2;
-      const d = Math.hypot(viewW, viewH) * 0.55 + 45 + Math.random() * 80;
+      const d = Math.hypot(worldW, worldH) * 0.55 + 45 + Math.random() * 80;
       spawnEnemy(type, state.player.x + Math.cos(a) * d, state.player.y + Math.sin(a) * d, isElite, null, state.swarmTime > 0);
     }
 
@@ -2809,7 +3159,7 @@
     }
 
     // Enemies update & collision
-    const maxRepoDist = Math.hypot(viewW, viewH) * 0.65 + 240;
+    const maxRepoDist = Math.hypot(worldW, worldH) * 0.65 + 240;
     for (let i = state.enemies.length - 1; i >= 0; i--) {
       const e = state.enemies[i];
       if (e.dead) { state.enemies.splice(i, 1); continue; }
@@ -2830,7 +3180,7 @@
       const dist = Math.hypot(dx, dy) || 1;
       if (!e.boss && dist > maxRepoDist) {
         const a = Math.random() * Math.PI * 2;
-        const rd = Math.hypot(viewW, viewH) * 0.56 + 40;
+        const rd = Math.hypot(worldW, worldH) * 0.56 + 40;
         e.x = p.x + Math.cos(a) * rd; e.y = p.y + Math.sin(a) * rd;
         continue;
       }
@@ -3140,12 +3490,16 @@
   }
 
   function openLevelUp() {
+    resetPointer();
+    document.getElementById('toast').classList.add('hidden'); state.toastTimer = 0;
     state.mode = 'levelup';
     state.pendingLevelUps--;
     state.levelChoices = buildLevelChoices();
     SFX.levelUp();
 
-    document.getElementById('levelUpSub').textContent = `Nível ${state.level} alcançado · Escolha uma bênção [1] [2] [3]`;
+    document.getElementById('levelUpSub').textContent = touchUI
+      ? `Nível ${state.level} · Toque para escolher uma bênção dos deuses`
+      : `Nível ${state.level} alcançado · Escolha uma bênção [1] [2] [3]`;
     const grid = document.getElementById('levelUpGrid');
     grid.innerHTML = '';
     state.levelChoices.forEach((c, idx) => {
@@ -3181,6 +3535,7 @@
   function selectLevelChoice(idx) {
     const c = state.levelChoices[idx];
     if (!c) return;
+    triggerHaptic(10, 80);
     applyUpgrade(c);
     document.getElementById('levelUpScreen').classList.add('hidden');
     updateHudSlots();
@@ -3212,6 +3567,8 @@
   }
 
   function openChest(isBossChest = false) {
+    resetPointer();
+    document.getElementById('toast').classList.add('hidden'); state.toastTimer = 0;
     state.mode = 'chest';
     SFX.chest();
     const rewards = [];
@@ -3329,6 +3686,8 @@
 
   function togglePause(pause) {
     if (pause && state.mode === 'playing') {
+      resetPointer();
+      document.getElementById('toast').classList.add('hidden'); state.toastTimer = 0;
       state.mode = 'paused';
       const st = getStats();
       const pCh = CHAR_MAP[state.charId] || CHARACTERS[0];
@@ -3353,6 +3712,7 @@
   }
 
   function showEndModal(victory) {
+    resetPointer();
     state.mode = 'end';
     saveData.gold += state.runGold;
     if (state.time > saveData.bestTime) saveData.bestTime = Math.floor(state.time);
@@ -3376,6 +3736,7 @@
   }
 
   function returnToTitle() {
+    resetPointer();
     if (state.mode === 'paused') {
       saveData.gold += state.runGold;
       persistSave(true);
@@ -3556,6 +3917,16 @@
     document.getElementById('btnMuteTitle').classList.toggle('active', !saveData.muted);
     document.getElementById('btnMutePause').textContent = muteTxt;
     document.getElementById('btnMuteHud').innerHTML = saveData.muted ? ICONS.soundOff : ICONS.soundOn;
+    const joyTxt = `Analógico: ${saveData.joystickMode === 'fixed' ? 'Fixo' : 'Flutuante'}`;
+    const vibTxt = `Vibração: ${saveData.haptics ? 'ON' : 'OFF'}`;
+    const jt = document.getElementById('btnJoyTitle');
+    const jp = document.getElementById('btnJoyPause');
+    const vt = document.getElementById('btnVibTitle');
+    const vp = document.getElementById('btnVibPause');
+    if (jt) { jt.textContent = joyTxt; jt.classList.toggle('active', saveData.joystickMode === 'floating'); }
+    if (jp) jp.textContent = joyTxt;
+    if (vt) { vt.textContent = vibTxt; vt.classList.toggle('active', saveData.haptics); }
+    if (vp) vp.textContent = vibTxt;
   }
 
   // ==================== HUD UPDATES ====================
@@ -3599,6 +3970,43 @@
     const dp = document.getElementById('dashPill');
     if (p.dashCd <= 0) { dp.textContent = gamepad.connected ? 'SHIFT / B · ESQUIVA' : 'SHIFT · ESQUIVA'; dp.className = 'dash-pill ready'; }
     else { dp.textContent = `ESQUIVA ${p.dashCd.toFixed(1)}s`; dp.className = 'dash-pill cd'; }
+
+    const rageReadyNow = p.rage >= 100 && p.rageTime <= 0;
+    if (rageReadyNow && !state.wasRageReady) {
+      state.wasRageReady = true;
+      triggerHaptic(22, 165);
+    } else if (!rageReadyNow && p.rage < 100) {
+      state.wasRageReady = false;
+    }
+
+    const tDashBtn = document.getElementById('btnTouchDash');
+    const tDashArc = document.getElementById('touchDashArc');
+    const tDashTxt = document.getElementById('touchDashTxt');
+    if (tDashBtn && tDashArc && tDashTxt) {
+      const dashCirc = 219.91;
+      const icaro = state.relics.some(r => r.id === 'asas_icaro');
+      const ready = p.dashCd <= 0;
+      tDashBtn.classList.toggle('ready', ready);
+      tDashBtn.classList.toggle('cd', !ready);
+      tDashBtn.classList.toggle('icaro', icaro);
+      const maxCd = Math.max(0.1, p.dashMaxCd || 2.4);
+      const frac = ready ? 1 : Math.max(0, Math.min(1, 1 - p.dashCd / maxCd));
+      tDashArc.style.strokeDashoffset = String((dashCirc * (1 - frac)).toFixed(2));
+      tDashTxt.textContent = ready ? 'ESQUIVA' : `${p.dashCd.toFixed(1)}s`;
+    }
+
+    const tRageBtn = document.getElementById('btnTouchRage');
+    const tRageArc = document.getElementById('touchRageArc');
+    const tRageTxt = document.getElementById('touchRageTxt');
+    if (tRageBtn && tRageArc && tRageTxt) {
+      const rageCirc = 182.21;
+      const active = p.rageTime > 0;
+      tRageBtn.classList.toggle('ready', rageReadyNow);
+      tRageBtn.classList.toggle('active', active);
+      const frac = Math.max(0, Math.min(1, ragePct / 100));
+      tRageArc.style.strokeDashoffset = String((rageCirc * (1 - frac)).toFixed(2));
+      tRageTxt.textContent = active ? `${p.rageTime.toFixed(1)}s` : rageReadyNow ? 'FÚRIA!' : `${ragePct}%`;
+    }
 
     const bWrap = document.getElementById('bossBarWrap');
     if (state.activeBoss && !state.activeBoss.dead) {
@@ -4188,12 +4596,20 @@
     ctx.fillRect(0, 0, viewW, viewH);
 
     ctx.save();
-    ctx.translate(viewW / 2 - camX + sx, viewH / 2 - camY + sy);
+    if (isTitleBg) {
+      ctx.translate(viewW / 2 - camX + sx, viewH / 2 - camY + sy);
+    } else {
+      ctx.translate(viewW / 2 + sx, viewH / 2 + sy);
+      ctx.scale(camScale, camScale);
+      ctx.translate(-camX, -camY);
+    }
 
     // Infinite tiled stone arena
     const pat = getFloorPattern(state.stageId);
     ctx.fillStyle = pat;
-    ctx.fillRect(camX - viewW / 2 - 40, camY - viewH / 2 - 40, viewW + 80, viewH + 80);
+    const drawW = isTitleBg ? viewW : worldW;
+    const drawH = isTitleBg ? viewH : worldH;
+    ctx.fillRect(camX - drawW / 2 - 40, camY - drawH / 2 - 40, drawW + 80, drawH + 80);
 
     if (isTitleBg) {
       // Animated title preview: Bald Spartan whirling glowing chains cleanly framed in hero spacer
@@ -4204,8 +4620,8 @@
       if (state.mode === 'title' && spEl) {
         const rect = spEl.getBoundingClientRect();
         if (rect.height > 20) {
-          hy = (rect.top + rect.height / 2) - viewH / 2 + 4;
-          chainR = Math.max(58, Math.min(82, rect.height * 0.47));
+          hy = (rect.top + rect.height / 2) - viewH / 2 + 2;
+          chainR = Math.max(24, Math.min(72, rect.height * 0.40));
         }
       }
       const g = ctx.createRadialGradient(0, hy, 18, 0, hy, 220);
@@ -4221,7 +4637,15 @@
       const tch = CHAR_MAP[state.charId] || CHARACTERS[0];
       ctx.strokeStyle = tch.color + '88'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(0, hy, chainR + 10, 0, Math.PI * 2); ctx.stroke();
-      drawHero(state.charId, 0, hy, Math.sin(t * 0.7) * 0.4, t * 2, bl, br, false, false, 1);
+      ctx.save();
+      if (chainR < 42) {
+        const hs = Math.max(0.68, chainR / 44);
+        ctx.translate(0, hy); ctx.scale(hs, hs);
+        drawHero(state.charId, 0, 0, Math.sin(t * 0.7) * 0.4, t * 2, { x: bl.x / hs, y: (bl.y - hy) / hs }, { x: br.x / hs, y: (br.y - hy) / hs }, false, false, 1);
+      } else {
+        drawHero(state.charId, 0, hy, Math.sin(t * 0.7) * 0.4, t * 2, bl, br, false, false, 1);
+      }
+      ctx.restore();
       ctx.restore();
       return;
     }
@@ -4249,7 +4673,7 @@
 
     // XP gems
     for (const g of state.gems) {
-      if (Math.abs(g.x - camX) > viewW / 2 + 20 || Math.abs(g.y - camY) > viewH / 2 + 20) continue;
+      if (Math.abs(g.x - camX) > worldW / 2 + 20 || Math.abs(g.y - camY) > worldH / 2 + 20) continue;
       ctx.fillStyle = g.tier === 3 ? '#ff73d0' : g.tier === 2 ? '#ffe052' : '#4ce6ff';
       ctx.beginPath();
       ctx.moveTo(g.x, g.y - 6); ctx.lineTo(g.x + 5, g.y); ctx.lineTo(g.x, g.y + 6); ctx.lineTo(g.x - 5, g.y);
@@ -4258,7 +4682,7 @@
 
     // Breakable amphorae & braziers
     for (const pr of state.props) {
-      if (Math.abs(pr.x - camX) > viewW / 2 + 40 || Math.abs(pr.y - camY) > viewH / 2 + 40) continue;
+      if (Math.abs(pr.x - camX) > worldW / 2 + 40 || Math.abs(pr.y - camY) > worldH / 2 + 40) continue;
       if (pr.kind === 'braseiro') {
         if (!saveData.ultraLight) {
           const gr = ctx.createRadialGradient(pr.x, pr.y, 4, pr.x, pr.y, 58);
@@ -4314,7 +4738,7 @@
 
     // Enemies
     for (const e of state.enemies) {
-      if (Math.abs(e.x - camX) > viewW / 2 + 65 || Math.abs(e.y - camY) > viewH / 2 + 65) continue;
+      if (Math.abs(e.x - camX) > worldW / 2 + 65 || Math.abs(e.y - camY) > worldH / 2 + 65) continue;
       drawEnemy(e);
     }
 
@@ -4465,10 +4889,10 @@
     for (const pk of state.pickups) {
       if (pk.kind !== 'chest') continue;
       const rx = pk.x - camX, ry = pk.y - camY;
-      if (Math.abs(rx) > viewW * 0.46 || Math.abs(ry) > viewH * 0.46) {
+      if (Math.abs(rx) > worldW * 0.46 || Math.abs(ry) > worldH * 0.46) {
         const a = Math.atan2(ry, rx);
-        const ix = viewW / 2 + Math.cos(a) * Math.min(viewW * 0.43, viewH * 0.43);
-        const iy = viewH / 2 + Math.sin(a) * Math.min(viewW * 0.4, viewH * 0.4);
+        const ix = viewW / 2 + Math.cos(a) * (viewW * 0.42);
+        const iy = viewH / 2 + Math.sin(a) * (viewH * 0.38);
         ctx.save();
         ctx.translate(ix, iy); ctx.rotate(a);
         ctx.fillStyle = '#ffd659'; ctx.strokeStyle = '#3b1c0a'; ctx.lineWidth = 2;
@@ -4480,10 +4904,10 @@
     // Screen-space off-screen arrow indicator for active Boss
     if (state.activeBoss && !state.activeBoss.dead) {
       const rx = state.activeBoss.x - camX, ry = state.activeBoss.y - camY;
-      if (Math.abs(rx) > viewW * 0.45 || Math.abs(ry) > viewH * 0.45) {
+      if (Math.abs(rx) > worldW * 0.45 || Math.abs(ry) > worldH * 0.45) {
         const a = Math.atan2(ry, rx);
-        const ix = viewW / 2 + Math.cos(a) * Math.min(viewW * 0.42, viewH * 0.42);
-        const iy = viewH / 2 + Math.sin(a) * Math.min(viewW * 0.38, viewH * 0.38);
+        const ix = viewW / 2 + Math.cos(a) * (viewW * 0.42);
+        const iy = viewH / 2 + Math.sin(a) * (viewH * 0.38);
         ctx.save();
         ctx.translate(ix, iy); ctx.rotate(a);
         ctx.fillStyle = '#ff4124'; ctx.strokeStyle = '#ffe082'; ctx.lineWidth = 2.4;
@@ -4504,6 +4928,81 @@
     if (state.flash > 0) {
       ctx.fillStyle = `rgba(255,140,48,${state.flash * 0.45})`;
       ctx.fillRect(0, 0, viewW, viewH);
+    }
+
+    drawTouchJoystick();
+  }
+
+  function drawTouchJoystick() {
+    if (state.mode !== 'playing' || gamepad.connected) return;
+    const ch = CHAR_MAP[state.charId] || CHARACTERS[0];
+    const heroCol = ch.color || '#ff6a2b';
+    if (pointer.active) {
+      const bx = pointer.baseX, by = pointer.baseY;
+      const kx = pointer.knobX, ky = pointer.knobY;
+      const r = pointer.maxR;
+      const mag = Math.hypot(pointer.dx, pointer.dy);
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(20, 11, 8, 0.44)';
+      ctx.strokeStyle = 'rgba(242, 186, 86, 0.56)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Subtle cardinal ticks
+      ctx.strokeStyle = 'rgba(255, 224, 156, 0.28)';
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 4; i++) {
+        const a = (Math.PI / 2) * i;
+        ctx.beginPath();
+        ctx.moveTo(bx + Math.cos(a) * (r - 9), by + Math.sin(a) * (r - 9));
+        ctx.lineTo(bx + Math.cos(a) * (r - 3), by + Math.sin(a) * (r - 3));
+        ctx.stroke();
+      }
+
+      if (mag > 0.08) {
+        const ang = Math.atan2(pointer.dy, pointer.dx);
+        ctx.strokeStyle = heroCol;
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(bx, by, r - 1, ang - 0.55, ang + 0.55);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255, 218, 145, 0.35)';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(kx, ky); ctx.stroke();
+      }
+
+      const gr = ctx.createRadialGradient(kx - 5, ky - 6, 3, kx, ky, 22);
+      gr.addColorStop(0, 'rgba(255, 240, 198, 0.92)');
+      gr.addColorStop(0.55, heroCol);
+      gr.addColorStop(1, 'rgba(92, 28, 12, 0.92)');
+      ctx.fillStyle = gr;
+      ctx.strokeStyle = 'rgba(255, 226, 152, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(kx, ky, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    } else if (touchUI) {
+      const fc = getFixedJoystickCenter();
+      const alpha = saveData.joystickMode === 'fixed' ? 0.45 : 0.24;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = 'rgba(22, 12, 8, 0.45)';
+      ctx.strokeStyle = '#f2ba56';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(fc.x, fc.y, 46, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(242, 186, 86, 0.35)';
+      ctx.beginPath(); ctx.arc(fc.x, fc.y, 16, 0, Math.PI * 2); ctx.fill();
+      if (state.time < 7) {
+        ctx.globalAlpha = Math.min(0.62, alpha + 0.28);
+        ctx.fillStyle = '#ffe5a8';
+        ctx.font = '800 10px "Segoe UI", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('MOVER', fc.x, fc.y + 30);
+      }
+      ctx.restore();
     }
   }
 
@@ -4564,13 +5063,93 @@
     persistSave();
     syncOptionButtons();
   }
+  function toggleJoystickMode() {
+    saveData.joystickMode = saveData.joystickMode === 'fixed' ? 'floating' : 'fixed';
+    persistSave();
+    syncOptionButtons();
+  }
+  function toggleHaptics() {
+    saveData.haptics = !saveData.haptics;
+    persistSave();
+    syncOptionButtons();
+    if (saveData.haptics) triggerHaptic(20, 150);
+  }
   document.getElementById('btnPerfTitle').addEventListener('click', togglePerf);
   document.getElementById('btnPerfPause').addEventListener('click', togglePerf);
   document.getElementById('btnMuteTitle').addEventListener('click', toggleMute);
   document.getElementById('btnMutePause').addEventListener('click', toggleMute);
   document.getElementById('btnMuteHud').addEventListener('click', toggleMute);
+  document.getElementById('btnJoyTitle').addEventListener('click', toggleJoystickMode);
+  document.getElementById('btnJoyPause').addEventListener('click', toggleJoystickMode);
+  document.getElementById('btnVibTitle').addEventListener('click', toggleHaptics);
+  document.getElementById('btnVibPause').addEventListener('click', toggleHaptics);
+
+  // Zero-latency right-thumb touch action buttons (pointerdown, independent of joystick pointerId)
+  function bindTouchActionBtn(id, onFire) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') setTouchUI(true);
+      e.preventDefault();
+      e.stopPropagation();
+      ensureAudio();
+      el.classList.add('pressed');
+      if (state.mode === 'playing') onFire();
+    });
+    const rel = (e) => {
+      e.stopPropagation();
+      el.classList.remove('pressed');
+    };
+    el.addEventListener('pointerup', rel);
+    el.addEventListener('pointercancel', rel);
+    el.addEventListener('pointerleave', rel);
+  }
+  bindTouchActionBtn('btnTouchDash', triggerDash);
+  bindTouchActionBtn('btnTouchRage', triggerRage);
+
+  // Android native wrapper bridges
+  window.__setAndroidInsets = (t = 0, r = 0, b = 0, l = 0) => {
+    androidInsets.top = Math.max(0, Number(t) || 0);
+    androidInsets.right = Math.max(0, Number(r) || 0);
+    androidInsets.bottom = Math.max(0, Number(b) || 0);
+    androidInsets.left = Math.max(0, Number(l) || 0);
+    const rs = document.documentElement.style;
+    rs.setProperty('--sat', `${androidInsets.top}px`);
+    rs.setProperty('--sar', `${androidInsets.right}px`);
+    rs.setProperty('--sab', `${androidInsets.bottom}px`);
+    rs.setProperty('--sal', `${androidInsets.left}px`);
+    resizeCanvas();
+  };
+
+  let lastBackExitAt = 0;
+  window.__androidBack = () => {
+    if (state.mode === 'playing') { togglePause(true); return 'handled'; }
+    if (state.mode === 'paused') { togglePause(false); return 'handled'; }
+    if (state.mode === 'altar') { closeAltar(); return 'handled'; }
+    if (state.mode === 'codex') { closeCodex(); return 'handled'; }
+    if (state.mode === 'chest') { closeChest(); return 'handled'; }
+    if (state.mode === 'end') { returnToTitle(); return 'handled'; }
+    if (state.mode === 'levelup') { showToast('Escolha uma bênção!', 1.5); return 'handled'; }
+    if (state.mode === 'title') {
+      const now = performance.now();
+      if (now - lastBackExitAt < 2200) return 'exit';
+      lastBackExitAt = now;
+      showToast('Toque Voltar novamente para sair', 2.0);
+      return 'handled';
+    }
+    return 'exit';
+  };
+
+  window.__androidPause = () => {
+    resetPointer();
+    if (state.mode === 'playing') togglePause(true);
+    try {
+      if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+    } catch (_) {}
+  };
 
   // ==================== BOOT ====================
+  detectInitialTouchUI();
   resizeCanvas();
   updateGamepadChip();
   renderTitle();
@@ -4627,6 +5206,11 @@
     getEnemiesDetail: () => state.enemies.map(e => ({ type: e.type, elite: !!e.elite, boss: !!e.boss, lastSpd: e.lastSpd || 0, x: e.x, y: e.y })),
     getStats: () => getStats(),
     triggerDash: () => triggerDash(),
+    getCamera: () => ({ viewW, viewH, worldW, worldH, camScale }),
+    getJoystick: () => ({ ...pointer, mode: saveData.joystickMode, touchUI }),
+    setRage: (v) => { if (state.player) { state.player.rage = v; updateHud(); } },
+    setTouchUI: (on) => setTouchUI(!!on),
+    openLevelUp: () => openLevelUp(),
     stageStats: () => STAGES
   };
   requestAnimationFrame(loop);
