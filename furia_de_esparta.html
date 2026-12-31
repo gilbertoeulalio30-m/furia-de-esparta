@@ -73,15 +73,59 @@
   .title-center {
     display: flex; flex-direction: column; align-items: center;
     text-align: center;
-    width: 100%; max-width: 820px;
-    gap: 11px;
-    margin: auto 0 12px;
-    padding: 6px 0;
+    width: 100%; max-width: 860px;
+    gap: 8px;
+    margin: auto 0 6px;
+    padding: 2px 0;
   }
-  .hero-spacer { height: clamp(120px, 21vh, 175px); flex-shrink: 0; }
+  .hero-spacer { height: clamp(92px, 15.5vh, 134px); flex-shrink: 0; }
+  .char-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 7px;
+    width: 100%; max-width: 820px;
+    margin-top: 2px;
+  }
+  .char-card {
+    background: rgba(24,14,10,0.84);
+    border: 1.5px solid rgba(190,145,90,0.32);
+    border-radius: 9px;
+    padding: 7px 6px;
+    text-align: center;
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    transition: transform .13s ease, border-color .15s, background .15s, box-shadow .15s;
+    color: inherit;
+  }
+  .char-card:hover { transform: translateY(-2px); border-color: rgba(245,179,78,0.75); }
+  .char-card.selected {
+    background: rgba(62,24,14,0.92);
+    border-color: var(--cc, #f4b64c);
+    box-shadow: 0 0 16px rgba(255,140,48,0.36), inset 0 0 14px rgba(244,182,76,0.14);
+  }
+  .char-card svg { width: 26px; height: 26px; }
+  .char-name { font-weight: 800; font-size: 12px; color: #fae9d2; line-height: 1.1; }
+  .char-role { font-size: 9.8px; color: #d8be98; line-height: 1.15; }
+  .char-bonus { font-size: 9.5px; font-weight: 700; color: #ffd46b; line-height: 1.1; }
+  .swarm-badge {
+    background: linear-gradient(90deg, #8a100c, #d93518, #8a100c);
+    border: 1.5px solid #ffd46b;
+    border-radius: 999px;
+    padding: 3px 14px;
+    font-size: 11px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase;
+    color: #fff6d6;
+    box-shadow: 0 0 16px rgba(255,72,24,0.7);
+    animation: pulseRage .55s infinite alternate;
+  }
+  .horde-pill {
+    font-size: 10.5px; font-weight: 800; color: #ffab70;
+    background: rgba(58,18,12,0.86);
+    border: 1px solid rgba(255,112,56,0.48);
+    border-radius: 999px; padding: 2px 8px;
+  }
   .game-title {
     font-family: Georgia, 'Times New Roman', serif;
-    font-size: clamp(36px, 6.6vw, 72px);
+    font-size: clamp(32px, 5.4vw, 58px);
     font-weight: 900;
     letter-spacing: 0.08em;
     line-height: 0.98;
@@ -108,9 +152,9 @@
   .stage-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    width: 100%; max-width: 680px;
-    margin-top: 8px;
+    gap: 9px;
+    width: 100%; max-width: 720px;
+    margin-top: 2px;
   }
   .stage-card {
     background: rgba(24,14,10,0.82);
@@ -545,6 +589,7 @@
   .chest-row svg { width: 32px; height: 32px; flex-shrink: 0; }
 
   @media (max-width: 720px) {
+    .char-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .stage-grid, .levelup-grid, .altar-grid, .codex-grid, .build-lists { grid-template-columns: 1fr; }
     .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hud-slot { width: 31px; height: 31px; }
@@ -572,8 +617,9 @@
 
   <div class="title-center">
     <h1 class="game-title"><span>Crônicas do Caos</span>Fúria de Esparta</h1>
-    <div class="title-sub">Correntes em chamas · 8 Armas · 8 Relíquias · 8 Evoluções · 5 Chefes</div>
+    <div class="title-sub">6 Deuses Jogáveis · 10 Armas · 10 Evoluções · Enxames &amp; Escala Exponencial</div>
     <div class="hero-spacer" aria-hidden="true"></div>
+    <div class="char-grid" id="charGrid"></div>
     <div class="stage-grid" id="stageGrid"></div>
 
     <div class="title-actions">
@@ -589,7 +635,7 @@
     <span><span class="kbd">Espaço</span>/<span class="kbd">E</span> Fúria Espartana</span>
     <span><span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> Subir Nível</span>
     <span><span class="kbd">ESC</span> Pausa</span>
-    <span><span class="kbd">Controle</span> Xbox / PS / USB</span>
+    <span><span class="kbd">LB/RB</span> Herói · <span class="kbd">LT/RT</span> Fase (Controle)</span>
   </div>
 </div>
 
@@ -597,7 +643,7 @@
 <div id="hud" class="hidden">
   <div class="xp-bar-wrap">
     <div id="xpFill"></div>
-    <div class="xp-label" id="xpLabel">NÍVEL 1 — 0 / 50 XP</div>
+    <div class="xp-label" id="xpLabel">NÍVEL 1 — 0 / 95 XP</div>
   </div>
 
   <div class="hud-top">
@@ -608,7 +654,11 @@
     </div>
 
     <div class="hud-center">
-      <div class="timer-pill" id="hudTimer">00:00</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center">
+        <div class="timer-pill" id="hudTimer">00:00</div>
+        <div class="horde-pill" id="hudHorde">Horda ×1.0</div>
+        <div class="swarm-badge hidden" id="swarmBadge">⚠ ENXAME!</div>
+      </div>
       <div id="bossBarWrap" class="hidden">
         <div id="bossName">MINOTAURO REI</div>
         <div class="boss-track"><div id="bossHpFill"></div></div>
@@ -702,7 +752,8 @@
       <div class="modal-sub">Combine uma Arma Nv 5 com sua Relíquia para evoluir ao abrir um Baú do Olimpo (ou no Level-Up)</div>
     </div>
     <div class="codex-tabs">
-      <button class="chip-btn active" data-tab="weapons" type="button">Armas & Evoluções (8)</button>
+      <button class="chip-btn" data-tab="heroes" type="button">Heróis (6)</button>
+      <button class="chip-btn active" data-tab="weapons" type="button">Armas & Evoluções (10)</button>
       <button class="chip-btn" data-tab="relics" type="button">Relíquias (8)</button>
       <button class="chip-btn" data-tab="bosses" type="button">Chefes (5)</button>
     </div>
@@ -765,6 +816,7 @@
       bestKills: 0,
       wins: 0,
       selectedStage: 'esparta',
+      selectedChar: 'kratos',
       ultraLight: false,
       muted: false,
       upgrades: {
@@ -786,6 +838,7 @@
     base.bestKills = Math.max(0, Math.floor(Number(raw.bestKills) || 0));
     base.wins = Math.max(0, Math.floor(Number(raw.wins) || 0));
     if (raw.selectedStage && STAGES[raw.selectedStage]) base.selectedStage = raw.selectedStage;
+    if (raw.selectedChar && CHAR_MAP[raw.selectedChar]) base.selectedChar = raw.selectedChar;
     base.ultraLight = !!raw.ultraLight;
     base.muted = !!raw.muted;
     if (raw.upgrades && typeof raw.upgrades === 'object') {
@@ -851,6 +904,14 @@
     chamas_tartaro: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2c2 4 6 6.5 6 11a6 6 0 11-12 0c0-3 1.5-5 3-6.5.2 2 1.2 3 2 3 0-3 1-5.5 1-7.5z" fill="#ff4d1a" stroke="#ffd463" stroke-width="1.2"/></svg>`,
     escudo_egide: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#c98b2c" stroke="#ffe494" stroke-width="1.8"/><circle cx="12" cy="12" r="5" fill="#7d1f14" stroke="#f5cb66" stroke-width="1.2"/><path d="M12 8.5l2 5.5h-4z" fill="#ffe599"/></svg>`,
     corvos_hades: `<svg viewBox="0 0 24 24" fill="none"><path d="M3 14c3-5 7-7 11-6l5-2-2.5 4.5C19 13 18 17 13 18c-3 .6-5-1-6-3-1.5 1-3 .5-4-1z" fill="#5ce6b2" stroke="#164234" stroke-width="1.2"/><circle cx="14.5" cy="10.2" r="1.2" fill="#e9fff6"/></svg>`,
+    arco_atena: `<svg viewBox="0 0 24 24" fill="none"><path d="M7 3c7 3 7 15 0 18" stroke="#f5cb5c" stroke-width="2.4" stroke-linecap="round"/><line x1="7" y1="3.5" x2="7" y2="20.5" stroke="#fff3c4" stroke-width="1.1"/><path d="M5 12h15" stroke="#ffe58a" stroke-width="2" stroke-linecap="round"/><path d="M16 9l5 3-5 3z" fill="#fff6cc"/></svg>`,
+    jato_poseidon: `<svg viewBox="0 0 24 24" fill="none"><path d="M3 14c4-5 8-5 12-2 2 1.5 4 1.5 6 0" stroke="#19a8d9" stroke-width="3.2" stroke-linecap="round"/><path d="M3 17c5-4 9-3 13 0 2 1 3.5 1 5-1" stroke="#6ff2ff" stroke-width="2.2" stroke-linecap="round"/><path d="M12 3v9M8 5l1 4h6l1-4" stroke="#e8fbff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    hero_kratos: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="11" r="7" fill="#d5cbc2" stroke="#4a3d36" stroke-width="1.4"/><path d="M9 5.5v10" stroke="#c81e18" stroke-width="2.6"/><path d="M6.5 13q5.5 6.5 11 0" fill="#241815"/><circle cx="10" cy="10.5" r="1" fill="#1b100c"/><circle cx="14" cy="10.5" r="1" fill="#1b100c"/></svg>`,
+    hero_zeus: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" fill="#e6dcd3" stroke="#52c4ff" stroke-width="1.6"/><path d="M6 12q6 8 12 0" fill="#eef4fa"/><path d="M6 7l3-3 3 2 3-2 3 3" stroke="#ffd859" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 13l-2 4h3l-1 4" stroke="#6fdcff" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+    hero_atena: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2c3 0 5 2 5 5l-5 1-5-1c0-3 2-5 5-5z" fill="#c92b20"/><path d="M6 10a6 6 0 0112 0v5l-6 4-6-4z" fill="#f0c453" stroke="#6b460c" stroke-width="1.2"/><rect x="8.5" y="11" width="2.4" height="2" fill="#1d140e"/><rect x="13.1" y="11" width="2.4" height="2" fill="#1d140e"/></svg>`,
+    hero_poseidon: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" fill="#c9d6de" stroke="#23c9d9" stroke-width="1.6"/><path d="M6 12q6 8 12 0" fill="#1e5e7a"/><path d="M7 7l2-3 3 2 3-2 2 3" stroke="#ffe072" stroke-width="1.7" stroke-linejoin="round"/><circle cx="10" cy="10.5" r="1" fill="#82f7ff"/><circle cx="14" cy="10.5" r="1" fill="#82f7ff"/></svg>`,
+    hero_hades: `<svg viewBox="0 0 24 24" fill="none"><path d="M6 12a6 6 0 0112 0v6l-6 3-6-3z" fill="#222a2a" stroke="#4be0a8" stroke-width="1.4"/><path d="M6 8l2-5 4 3 4-3 2 5" stroke="#4be0a8" stroke-width="1.5" stroke-linejoin="round"/><circle cx="9.8" cy="12" r="1.4" fill="#63ffc5"/><circle cx="14.2" cy="12" r="1.4" fill="#63ffc5"/></svg>`,
+    hero_ares: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 1c4 0 6 3 6 6l-6 2-6-2c0-3 2-6 6-6z" fill="#b81e18"/><path d="M6 10a6 6 0 0112 0v6l-6 4-6-4z" fill="#463632" stroke="#f2b849" stroke-width="1.4"/><path d="M8 12h3M13 12h3" stroke="#ff5c38" stroke-width="2" stroke-linecap="round"/></svg>`,
     brasa_hefesto: `<svg viewBox="0 0 24 24" fill="none"><path d="M5 17h14v3H5z" fill="#8b4d2a"/><path d="M12 4c3 3 5 6 5 9a5 5 0 11-10 0c0-3 2-6 5-9z" fill="#ff7a22" stroke="#ffe188" stroke-width="1.2"/></svg>`,
     botas_hermes: `<svg viewBox="0 0 24 24" fill="none"><path d="M6 7h6v7l6 3v2H5V15l1-2V7z" fill="#e6b655" stroke="#fff0bd" stroke-width="1.1"/><path d="M12 8l6-3-2 4 3 1-5 2" stroke="#7fe4ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     orbe_cronos: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" fill="#234866" stroke="#85e0ff" stroke-width="1.6"/><path d="M12 7v5l3.5 2.2" stroke="#ffe68a" stroke-width="2" stroke-linecap="round"/></svg>`,
@@ -868,23 +929,60 @@
   const STAGES = {
     esparta: {
       id: 'esparta', name: 'Ruínas de Esparta', short: 'Esparta', diff: 'Normal', mult: 1.0,
-      enemyMult: 1.0, swatch: 'linear-gradient(90deg,#6c422c,#c97a3c)',
+      enemyHpMult: 1.0, enemyDmgMult: 1.0, enemySpeedMult: 1.0, enemyArmor: 0,
+      swatch: 'linear-gradient(90deg,#6c422c,#c97a3c)',
       floorA: '#261b15', floorB: '#1e1510', grout: '#130c09', accent: '#6d4b32',
       glow: 'rgba(255,140,48,0.16)', haze: '#160d09'
     },
     tartaro: {
-      id: 'tartaro', name: 'Campos do Tártaro', short: 'Tártaro', diff: 'Difícil', mult: 1.3,
-      enemyMult: 1.32, swatch: 'linear-gradient(90deg,#5b160d,#ff551c)',
+      id: 'tartaro', name: 'Campos do Tártaro', short: 'Tártaro', diff: 'Difícil · Arm. 4', mult: 1.35,
+      enemyHpMult: 1.65, enemyDmgMult: 1.28, enemySpeedMult: 1.12, enemyArmor: 4,
+      swatch: 'linear-gradient(90deg,#5b160d,#ff551c)',
       floorA: '#1d1212', floorB: '#150d0d', grout: '#3b1008', accent: '#ff521c',
       glow: 'rgba(255,70,22,0.22)', haze: '#140806'
     },
     olimpo: {
-      id: 'olimpo', name: 'Monte Olimpo', short: 'Olimpo', diff: 'Lendário', mult: 1.6,
-      enemyMult: 1.62, swatch: 'linear-gradient(90deg,#2b3c54,#f2cb62)',
+      id: 'olimpo', name: 'Monte Olimpo', short: 'Olimpo', diff: 'Lendário · Arm. 10', mult: 1.75,
+      enemyHpMult: 2.55, enemyDmgMult: 1.55, enemySpeedMult: 1.24, enemyArmor: 10,
+      swatch: 'linear-gradient(90deg,#2b3c54,#f2cb62)',
       floorA: '#212731', floorB: '#1a2029', grout: '#11161d', accent: '#d8b25a',
       glow: 'rgba(255,212,96,0.18)', haze: '#0e131b'
     }
   };
+
+  const CHARACTERS = [
+    {
+      id: 'kratos', name: 'Kratos', title: 'Fantasma de Esparta', icon: 'hero_kratos',
+      weapon: 'laminas_caos', hp: 140, speed: 215, armor: 1, dmgBonus: 0.15,
+      color: '#d6361c', rageName: 'FÚRIA ESPARTANA!', bonusText: '+15% Dano'
+    },
+    {
+      id: 'zeus', name: 'Zeus', title: 'Senhor do Trovão', icon: 'hero_zeus',
+      weapon: 'raio_zeus', hp: 120, speed: 218, armor: 0, cdBonus: 0.12,
+      color: '#52c4ff', rageName: 'TEMPESTADE DE ZEUS!', bonusText: '-12% Recarga'
+    },
+    {
+      id: 'atena', name: 'Atena', title: 'Deusa da Sabedoria', icon: 'hero_atena',
+      weapon: 'arco_atena', hp: 118, speed: 230, armor: 1, critBonus: 0.14,
+      color: '#f4cb58', rageName: 'CHUVA DOURADA!', bonusText: '+14% Crítico'
+    },
+    {
+      id: 'poseidon', name: 'Poseidon', title: 'Senhor dos Mares', icon: 'hero_poseidon',
+      weapon: 'jato_poseidon', hp: 138, speed: 212, armor: 2, areaBonus: 0.20,
+      color: '#23c9d9', rageName: 'IRA DOS MARES!', bonusText: '+20% Área'
+    },
+    {
+      id: 'hades', name: 'Hades', title: 'Rei do Submundo', icon: 'hero_hades',
+      weapon: 'corvos_hades', hp: 126, speed: 216, armor: 0, regenBonus: 0.8, magnetBonus: 0.25,
+      color: '#4be0a8', rageName: 'CEIFA DAS ALMAS!', bonusText: '+Regen & Coleta'
+    },
+    {
+      id: 'ares', name: 'Ares', title: 'Deus da Guerra', icon: 'hero_ares',
+      weapon: 'lanca_esparta', hp: 148, speed: 208, armor: 3, dmgBonus: 0.18,
+      color: '#b81e18', rageName: 'CARNIFICINA DE ARES!', bonusText: '+18% Dano · Arm.'
+    }
+  ];
+  const CHAR_MAP = Object.fromEntries(CHARACTERS.map(c => [c.id, c]));
 
   const WEAPONS = [
     {
@@ -990,18 +1088,44 @@
         '+1 corvo e +30% velocidade.',
         '+2 corvos (7 total) e +35% dano.'
       ]
+    },
+    {
+      id: 'arco_atena', name: 'Arco de Atena', evoName: 'Flechas da Sabedoria',
+      relic: 'pedra_sabedoria',
+      desc: 'Dispara rajadas rápidas de flechas douradas perfurantes.',
+      evoDesc: 'Rajada contínua de flechas estelares que explodem em anéis dourados!',
+      upgrades: [
+        '2 flechas douradas perfurantes.',
+        '+1 flecha em leque e +22% dano.',
+        'Recarga reduzida e +15% crítico.',
+        '+1 flecha, +2 perfurações e +25% dano.',
+        '+1 flecha (5 total) e velocidade suprema.'
+      ]
+    },
+    {
+      id: 'jato_poseidon', name: 'Jato de Poseidon', evoName: 'Maremoto do Olimpo',
+      relic: 'coracao_tita',
+      desc: 'Jato pressurizado de água que empurra, desacelera e causa dano contínuo.',
+      evoDesc: 'Jatos colossais giratórios + pulso periódico de maremoto 360°!',
+      upgrades: [
+        '1 jato frontal com empurrão e lentidão.',
+        '+22% alcance e +28% dano.',
+        'Jato duplo em leque (V).',
+        '+28% largura, +30% dano e maior pressão.',
+        'Jato triplo (frente e flancos).'
+      ]
     }
   ];
 
   const RELICS = [
-    { id: 'brasa_hefesto', name: 'Brasa de Hefesto', weapon: 'laminas_caos', desc: '+15% Dano global por nível.' },
-    { id: 'botas_hermes', name: 'Botas de Hermes', weapon: 'turbilhao_correntes', desc: '+12% Velocidade e -10% recarga da Esquiva por nível.' },
-    { id: 'orbe_cronos', name: 'Orbe de Cronos', weapon: 'raio_zeus', desc: '-10% Recarga de todas as armas por nível.' },
-    { id: 'brazao_ares', name: 'Brazão de Ares', weapon: 'lanca_esparta', desc: '+10% Chance Crítica e +20% Dano Crítico por nível.' },
-    { id: 'coracao_tita', name: 'Coração de Titã', weapon: 'chamas_tartaro', desc: '+25 HP Máx e +0.6 regeneração/s por nível.' },
-    { id: 'armadura_espartana', name: 'Armadura Espartana', weapon: 'escudo_egide', desc: '+2 Armadura e +15% Área de efeito por nível.' },
-    { id: 'pedra_sabedoria', name: 'Pedra da Sabedoria', weapon: 'machado_gelido', desc: '+18% XP por nível e +1 Projétil no Nv 3 e Nv 5.' },
-    { id: 'ima_almas', name: 'Ímã das Almas', weapon: 'corvos_hades', desc: '+35% Alcance de Coleta e +15% Duração por nível.' }
+    { id: 'brasa_hefesto', name: 'Brasa de Hefesto', weapons: ['laminas_caos'], desc: '+15% Dano global por nível.' },
+    { id: 'botas_hermes', name: 'Botas de Hermes', weapons: ['turbilhao_correntes'], desc: '+12% Velocidade e -10% recarga da Esquiva por nível.' },
+    { id: 'orbe_cronos', name: 'Orbe de Cronos', weapons: ['raio_zeus'], desc: '-10% Recarga de todas as armas por nível.' },
+    { id: 'brazao_ares', name: 'Brazão de Ares', weapons: ['lanca_esparta'], desc: '+10% Chance Crítica e +20% Dano Crítico por nível.' },
+    { id: 'coracao_tita', name: 'Coração de Titã', weapons: ['chamas_tartaro', 'jato_poseidon'], desc: '+25 HP Máx e +0.6 regeneração/s por nível.' },
+    { id: 'armadura_espartana', name: 'Armadura Espartana', weapons: ['escudo_egide'], desc: '+2 Armadura e +15% Área de efeito por nível.' },
+    { id: 'pedra_sabedoria', name: 'Pedra da Sabedoria', weapons: ['machado_gelido', 'arco_atena'], desc: '+18% XP por nível e +1 Projétil no Nv 3 e Nv 5.' },
+    { id: 'ima_almas', name: 'Ímã das Almas', weapons: ['corvos_hades'], desc: '+35% Alcance de Coleta e +15% Duração por nível.' }
   ];
 
   const ALTAR_DEFS = [
@@ -1399,6 +1523,17 @@
     }
   });
 
+  function cycleCharacter(dir) {
+    const ids = CHARACTERS.map(c => c.id);
+    const i = Math.max(0, ids.indexOf(state.charId));
+    const next = ids[(i + dir + ids.length) % ids.length];
+    state.charId = next;
+    saveData.selectedChar = next;
+    persistSave();
+    renderTitle();
+    applyGamepadFocus();
+  }
+
   function cycleStage(dir) {
     const ids = Object.keys(STAGES);
     const i = Math.max(0, ids.indexOf(state.stageId));
@@ -1411,7 +1546,7 @@
   }
 
   function cycleCodexTab(dir) {
-    const tabs = ['weapons', 'relics', 'bosses'];
+    const tabs = ['heroes', 'weapons', 'relics', 'bosses'];
     const i = Math.max(0, tabs.indexOf(codexTab));
     codexTab = tabs[(i + dir + tabs.length) % tabs.length];
     document.querySelectorAll('#codexScreen .codex-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === codexTab));
@@ -1490,8 +1625,10 @@
       const navY = (dDown ? 1 : 0) - (dUp ? 1 : 0) || (ay > 0.55 ? 1 : ay < -0.55 ? -1 : 0);
 
       if (state.mode === 'title') {
-        if (justPressed(4)) cycleStage(-1);
-        else if (justPressed(5)) cycleStage(1);
+        if (justPressed(4)) cycleCharacter(-1);
+        else if (justPressed(5)) cycleCharacter(1);
+        else if (justPressed(6)) cycleStage(-1);
+        else if (justPressed(7)) cycleStage(1);
         else if (justPressed(9)) { startRun(); }
       } else if (state.mode === 'codex') {
         if (justPressed(4)) cycleCodexTab(-1);
@@ -1536,6 +1673,7 @@
   const state = {
     mode: 'title', // title | playing | paused | levelup | chest | altar | codex | end
     stageId: saveData.selectedStage || 'esparta',
+    charId: saveData.selectedChar || 'kratos',
     time: 0,
     endless: false,
     victoryShown: false,
@@ -1543,7 +1681,7 @@
     runGold: 0,
     level: 1,
     xp: 0,
-    xpNeed: 50,
+    xpNeed: 95,
     pendingLevelUps: 0,
     rerolls: 0,
     revivesLeft: 0,
@@ -1552,6 +1690,11 @@
     activeBoss: null,
     spawnAccum: 0,
     propAccum: 0,
+    eliteCooldown: 0,
+    swarmTime: 0,
+    nextSwarmAt: 55,
+    lastSwarmLvl: 0,
+    rageStrikeCd: 0,
     shake: 0,
     flash: 0,
     hitStop: 0,
@@ -1574,18 +1717,45 @@
     particles: [],
     texts: [],
     afterimages: [],
+    beams: [],
     weaponTimers: {}
   };
 
+  function calcXpNeed(lvl) {
+    return Math.round(95 + (lvl - 1) * 58 + Math.pow(lvl - 1, 1.68) * 18);
+  }
+
+  function getPlayerPowerScore() {
+    let wScore = 0;
+    for (const w of state.weapons) wScore += w.lvl + (w.evolved ? 4 : 0);
+    let rScore = 0;
+    for (const r of state.relics) rScore += r.lvl;
+    let aScore = 0;
+    for (const v of Object.values(saveData.upgrades || {})) aScore += Number(v) || 0;
+    return (state.level - 1) + wScore * 0.65 + rScore * 0.5 + aScore * 0.4;
+  }
+
+  function getEnemyScaling() {
+    const st = STAGES[state.stageId];
+    const power = getPlayerPowerScore();
+    const hpMult = Math.min(180, st.enemyHpMult * Math.pow(1.062, power) * Math.pow(1.08, state.time / 60));
+    const dmgMult = Math.min(14, st.enemyDmgMult * Math.pow(1.028, power) * (1 + state.time / 360));
+    const speedMult = Math.min(2.15, st.enemySpeedMult * Math.pow(1.018, power) * (1 + state.time / 540));
+    const armor = st.enemyArmor + Math.floor(power / 7);
+    const bossHpMult = Math.min(90, st.enemyHpMult * Math.pow(1.042, power));
+    return { hpMult, dmgMult, speedMult, armor, bossHpMult, power };
+  }
+
   function makePlayer() {
     const up = saveData.upgrades;
-    const maxHp = 120 + up.vitalidade * 15;
+    const ch = CHAR_MAP[state.charId] || CHARACTERS[0];
+    const maxHp = ch.hp + up.vitalidade * 15;
     return {
       x: 0, y: 0, r: 16,
       dirX: 1, dirY: 0,
       aimAngle: 0,
       hp: maxHp, maxHp,
-      baseSpeed: 215 * (1 + up.agilidade * 0.05),
+      baseSpeed: ch.speed * (1 + up.agilidade * 0.05),
       walkPhase: 0,
       invuln: 0,
       dashCd: 0, dashTime: 0, dashX: 0, dashY: 0,
@@ -1600,21 +1770,22 @@
   function getStats() {
     const r = (id) => state.relics.find(x => x.id === id)?.lvl || 0;
     const up = saveData.upgrades;
+    const ch = CHAR_MAP[state.charId] || CHARACTERS[0];
     const rageBonus = state.player && state.player.rageTime > 0 ? 1 : 0;
-    const dmgMult = (1 + up.forca * 0.05 + r('brasa_hefesto') * 0.15) * (rageBonus ? 1.55 : 1);
+    const dmgMult = (1 + (ch.dmgBonus || 0) + up.forca * 0.05 + r('brasa_hefesto') * 0.15) * (rageBonus ? 1.55 : 1);
     const speedMult = (1 + r('botas_hermes') * 0.12) * (rageBonus ? 1.3 : 1);
     const dashCdMult = Math.max(0.4, Math.pow(0.9, r('botas_hermes')));
-    const cdMult = Math.max(0.38, Math.pow(0.9, r('orbe_cronos'))) * (rageBonus ? 0.65 : 1);
-    const critChance = 0.06 + r('brazao_ares') * 0.10;
+    const cdMult = Math.max(0.35, Math.pow(0.9, r('orbe_cronos')) * (1 - (ch.cdBonus || 0))) * (rageBonus ? 0.65 : 1);
+    const critChance = 0.06 + (ch.critBonus || 0) + r('brazao_ares') * 0.10;
     const critMult = 1.65 + r('brazao_ares') * 0.20;
-    const regen = r('coracao_tita') * 0.6;
-    const armor = r('armadura_espartana') * 2;
-    const areaMult = 1 + r('armadura_espartana') * 0.15;
+    const regen = (ch.regenBonus || 0) + r('coracao_tita') * 0.6;
+    const armor = (ch.armor || 0) + r('armadura_espartana') * 2;
+    const areaMult = 1 + (ch.areaBonus || 0) + r('armadura_espartana') * 0.15;
     const xpLvl = r('pedra_sabedoria');
     const xpMult = (1 + up.ganancia * 0.10 + xpLvl * 0.18) * STAGES[state.stageId].mult;
     const goldMult = (1 + up.ganancia * 0.10) * STAGES[state.stageId].mult;
     const extraProj = (xpLvl >= 3 ? 1 : 0) + (xpLvl >= 5 ? 1 : 0);
-    const magnet = 92 * (1 + r('ima_almas') * 0.35);
+    const magnet = 92 * (1 + (ch.magnetBonus || 0) + r('ima_almas') * 0.35);
     const durMult = 1 + r('ima_almas') * 0.15;
     return { dmgMult, speedMult, dashCdMult, cdMult, critChance, critMult, regen, armor, areaMult, xpMult, goldMult, extraProj, magnet, durMult };
   }
@@ -1663,7 +1834,7 @@
     state.runGold = 0;
     state.level = 1;
     state.xp = 0;
-    state.xpNeed = 50;
+    state.xpNeed = calcXpNeed(1);
     state.pendingLevelUps = 0;
     state.rerolls = 1 + saveData.upgrades.reroll;
     state.revivesLeft = saveData.upgrades.ressurreicao;
@@ -1672,10 +1843,16 @@
     state.activeBoss = null;
     state.spawnAccum = 0.2;
     state.propAccum = 1;
+    state.eliteCooldown = 0;
+    state.swarmTime = 0;
+    state.nextSwarmAt = 55;
+    state.lastSwarmLvl = 0;
+    state.rageStrikeCd = 0;
     state.shake = 0; state.flash = 0; state.hitStop = 0;
     state.toastTimer = 0;
+    const ch = CHAR_MAP[state.charId] || CHARACTERS[0];
     state.player = makePlayer();
-    state.weapons = [{ id: 'laminas_caos', lvl: 1, evolved: false }];
+    state.weapons = [{ id: ch.weapon, lvl: 1, evolved: false }];
     state.relics = [];
     state.enemies = [];
     state.gems = [];
@@ -1690,7 +1867,8 @@
     state.particles = [];
     state.texts = [];
     state.afterimages = [];
-    state.weaponTimers = { laminas_caos: 0.15 };
+    state.beams = [];
+    state.weaponTimers = { [ch.weapon]: 0.15 };
 
     // Initial welcoming wave & breakable amphorae right around the Spartan
     for (let i = 0; i < 10; i++) {
@@ -1710,7 +1888,7 @@
     document.getElementById('hudPhaseTag').textContent = STAGES[state.stageId].short;
     updateHudSlots();
     updateHud();
-    showToast(`Fase: ${STAGES[state.stageId].name}`, 2.0);
+    showToast(`${ch.name} · ${STAGES[state.stageId].name}`, 2.2);
     window.focus();
   }
 
@@ -1754,34 +1932,46 @@
     p.invuln = Math.max(p.invuln, 0.7);
     state.shake = Math.max(state.shake, 14);
     state.flash = 0.38;
-    state.rings.push({ x: p.x, y: p.y, r: 22, maxR: 320, color: '#ff701c', life: 0.45, max: 0.45, width: 14 });
-    spawnParticles(p.x, p.y, '#ffb33a', 26, 280, 5, 0.55);
+    const ch = CHAR_MAP[state.charId] || CHARACTERS[0];
+    state.rings.push({ x: p.x, y: p.y, r: 22, maxR: 340, color: ch.color, life: 0.48, max: 0.48, width: 15 });
+    spawnParticles(p.x, p.y, ch.color, 26, 280, 5, 0.55);
+    let healed = 0;
     for (const e of state.enemies) {
       const d = Math.hypot(e.x - p.x, e.y - p.y);
-      if (d < 340) {
-        damageEnemy(e, e.boss ? 160 : 120, false, (e.x - p.x) / (d || 1) * 260, (e.y - p.y) / (d || 1) * 260);
+      if (d < 360) {
+        const push = state.charId === 'poseidon' ? 420 : 260;
+        damageEnemy(e, e.boss ? 160 : 125, false, (e.x - p.x) / (d || 1) * push, (e.y - p.y) / (d || 1) * push);
+        if (state.charId === 'poseidon') e.slow = Math.max(e.slow, 3.5);
+        if (state.charId === 'hades' && healed < 40) { healed += 2; p.hp = Math.min(p.maxHp, p.hp + 2); }
       }
     }
+    if (state.charId === 'poseidon') {
+      state.rings.push({ x: p.x, y: p.y, r: 10, maxR: 420, color: '#6ff2ff', life: 0.52, max: 0.52, width: 12 });
+    }
     state.enemyBullets.length = 0;
-    showToast('FÚRIA ESPARTANA!', 2.2);
+    showToast(ch.rageName, 2.2);
     SFX.rage();
     rumbleGamepad(260, 0.5, 0.85);
   }
 
   // ==================== ENEMIES & BOSSES ====================
-  function spawnEnemy(type, x, y, elite = false, bossDef = null) {
-    if (!bossDef && state.enemies.length >= 240) return;
-    const stageScale = STAGES[state.stageId].enemyMult;
-    const timeScale = 1 + state.time / 210;
+  function spawnEnemy(type, x, y, elite = false, bossDef = null, isSwarm = false) {
+    const cap = saveData.ultraLight
+      ? Math.min(165, 115 + state.level * 4)
+      : Math.min(280, 190 + state.level * 5);
+    if (!bossDef && state.enemies.length >= cap) return;
+    const sc = getEnemyScaling();
     let e;
     if (bossDef) {
       e = {
-        id: bossDef.id, name: bossDef.name, type: 'boss', boss: true, elite: false,
+        id: bossDef.id, name: bossDef.name, type: 'boss', boss: true, elite: false, swarm: false,
         bossDef,
         x, y, r: bossDef.r,
-        hp: Math.round(bossDef.hp * stageScale), maxHp: Math.round(bossDef.hp * stageScale),
-        speed: bossDef.speed, dmg: Math.round(bossDef.dmg * (0.8 + stageScale * 0.2)),
-        xp: 180, gold: bossDef.gold, color: bossDef.color,
+        hp: Math.round(bossDef.hp * sc.bossHpMult), maxHp: Math.round(bossDef.hp * sc.bossHpMult),
+        speed: bossDef.speed * Math.min(1.65, sc.speedMult * 0.96),
+        dmg: Math.round(bossDef.dmg * Math.min(6, sc.dmgMult * 0.92)),
+        armor: sc.armor + 4,
+        xp: 160, gold: bossDef.gold, color: bossDef.color,
         hitFlash: 0, slow: 0, burn: 0, burnTick: 0, shootCd: 2.2, phase: Math.random() * 6
       };
       state.activeBoss = e;
@@ -1789,33 +1979,58 @@
       SFX.boss();
     } else {
       const defs = {
-        esqueleto: { hp: 22, speed: 74, dmg: 8, r: 13, xp: 12, gold: 1, color: '#cfc4b2' },
-        harpia:    { hp: 18, speed: 120, dmg: 9, r: 12, xp: 14, gold: 1, color: '#6b4d7e' },
-        hoplita:   { hp: 58, speed: 62, dmg: 13, r: 16, xp: 20, gold: 2, color: '#9c7848' },
-        cao:       { hp: 36, speed: 134, dmg: 12, r: 13, xp: 18, gold: 2, color: '#a8341c' },
-        gorgona:   { hp: 48, speed: 72, dmg: 12, r: 15, xp: 24, gold: 2, color: '#3f965f', shoots: true },
-        minotauro: { hp: 135, speed: 68, dmg: 20, r: 22, xp: 38, gold: 4, color: '#8a4c2a' },
-        ciclope:   { hp: 240, speed: 54, dmg: 26, r: 27, xp: 52, gold: 6, color: '#78685c' }
+        esqueleto: { hp: 24, speed: 76, dmg: 9, r: 13, xp: 8, gold: 1, color: '#cfc4b2' },
+        harpia:    { hp: 20, speed: 122, dmg: 10, r: 12, xp: 10, gold: 1, color: '#6b4d7e' },
+        hoplita:   { hp: 62, speed: 64, dmg: 14, r: 16, xp: 15, gold: 2, color: '#9c7848' },
+        cao:       { hp: 40, speed: 136, dmg: 13, r: 13, xp: 14, gold: 2, color: '#a8341c' },
+        gorgona:   { hp: 52, speed: 74, dmg: 13, r: 15, xp: 18, gold: 2, color: '#3f965f', shoots: true },
+        minotauro: { hp: 148, speed: 70, dmg: 22, r: 22, xp: 28, gold: 4, color: '#8a4c2a' },
+        ciclope:   { hp: 265, speed: 56, dmg: 28, r: 27, xp: 40, gold: 6, color: '#78685c' }
       };
       const d = defs[type] || defs.esqueleto;
-      const mult = elite ? 4.2 : 1;
+      const mult = elite ? 5.5 : isSwarm ? 0.88 : 1;
+      const spdBoost = (elite ? 1.12 : 0.94 + Math.random() * 0.14) * (isSwarm ? 1.22 : 1);
       e = {
-        type, boss: false, elite,
-        x, y, r: d.r * (elite ? 1.28 : 1),
-        hp: Math.round(d.hp * stageScale * timeScale * mult),
-        maxHp: Math.round(d.hp * stageScale * timeScale * mult),
-        speed: d.speed * (elite ? 1.08 : 0.94 + Math.random() * 0.14),
-        dmg: Math.round(d.dmg * (0.85 + stageScale * 0.15) * (elite ? 1.35 : 1)),
+        type, boss: false, elite, swarm: isSwarm,
+        x, y, r: d.r * (elite ? 1.3 : 1),
+        hp: Math.round(d.hp * sc.hpMult * mult),
+        maxHp: Math.round(d.hp * sc.hpMult * mult),
+        baseSpeed: d.speed,
+        speed: d.speed * sc.speedMult * spdBoost,
+        dmg: Math.round(d.dmg * sc.dmgMult * (elite ? 1.45 : 1)),
+        armor: sc.armor + (elite ? 4 : 0),
         xp: d.xp * (elite ? 3 : 1),
-        gold: d.gold * (elite ? 6 : 1),
+        gold: d.gold * (elite ? 8 : 1),
         color: elite ? '#f5b83d' : d.color,
         shoots: !!d.shoots,
         shootCd: 1.8 + Math.random() * 1.8,
         hitFlash: 0, slow: 0, burn: 0, burnTick: 0,
         phase: Math.random() * 6
       };
+      if (elite) showToast('ELITE DOURADO APARECEU!', 2.6);
     }
     state.enemies.push(e);
+  }
+
+  function triggerSwarm(reason = 'tempo') {
+    state.swarmTime = 12.0;
+    const pool = [
+      { type: 'esqueleto', label: 'CERCO DE ESQUELETOS!' },
+      { type: 'harpia', label: 'ENXAME DE HARPIAS!' },
+      { type: 'cao', label: 'MATILHA DE CÉRBERO!' },
+      { type: 'minotauro', label: 'INVESTIDA DE MINOTAUROS!' }
+    ];
+    let pick = pool[Math.floor(Math.random() * (state.level >= 8 || state.time > 180 ? 4 : state.level >= 4 || state.time > 70 ? 3 : 2))];
+    if (reason === 'level' && state.level >= 12) pick = pool[3];
+    const count = Math.min(saveData.ultraLight ? 30 : 52, 22 + state.level * 2);
+    const rd = Math.hypot(viewW, viewH) * 0.48 + 30;
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.14;
+      spawnEnemy(pick.type, state.player.x + Math.cos(a) * rd, state.player.y + Math.sin(a) * rd, false, null, true);
+    }
+    state.shake = Math.max(state.shake, 9);
+    showToast(`⚠ ENXAME: ${pick.label}`, 3.0);
+    SFX.boss();
   }
 
   function updateSpawning(dt) {
@@ -1830,25 +2045,39 @@
       }
     }
 
-    // Dynamic wave spawning
-    const rate = Math.min(7.5, 1.35 + state.time / 58);
+    if (state.eliteCooldown > 0) state.eliteCooldown = Math.max(0, state.eliteCooldown - dt);
+    if (state.swarmTime > 0) state.swarmTime = Math.max(0, state.swarmTime - dt);
+    if (state.time >= state.nextSwarmAt) {
+      state.nextSwarmAt = state.time + Math.max(42, 62 - Math.min(18, state.level * 1.1));
+      triggerSwarm('tempo');
+    }
+
+    // Dynamic wave spawning scaling with BOTH time and player level + swarm multiplier
+    const baseRate = Math.min(18, 1.3 + state.time / 48 + Math.pow(state.level - 1, 1.18) * 0.42);
+    const rate = baseRate * (state.swarmTime > 0 ? 2.2 : 1);
+    const cap = saveData.ultraLight
+      ? Math.min(165, 115 + state.level * 4)
+      : Math.min(280, 190 + state.level * 5);
     state.spawnAccum += dt * rate;
     while (state.spawnAccum >= 1) {
       state.spawnAccum -= 1;
-      if (state.enemies.length >= 235) break;
+      if (state.enemies.length >= cap) break;
       const r = Math.random();
       let type = 'esqueleto';
-      if (state.time > 300 && r > 0.87) type = 'ciclope';
-      else if (state.time > 180 && r > 0.74) type = 'minotauro';
-      else if (state.time > 110 && r > 0.62) type = 'gorgona';
-      else if (state.time > 75 && r > 0.50) type = 'cao';
-      else if (state.time > 45 && r > 0.36) type = 'hoplita';
-      else if (state.time > 20 && r > 0.72) type = 'harpia';
+      if ((state.time > 260 || state.level >= 14) && r > 0.86) type = 'ciclope';
+      else if ((state.time > 150 || state.level >= 9) && r > 0.72) type = 'minotauro';
+      else if ((state.time > 95 || state.level >= 6) && r > 0.60) type = 'gorgona';
+      else if ((state.time > 65 || state.level >= 4) && r > 0.48) type = 'cao';
+      else if ((state.time > 35 || state.level >= 3) && r > 0.35) type = 'hoplita';
+      else if (state.time > 18 && r > 0.70) type = 'harpia';
 
-      const isElite = state.time > 50 && Math.random() < (0.016 + Math.min(0.02, state.time / 12000));
+      const activeElites = state.enemies.filter(x => x.elite && !x.dead).length;
+      const eliteChance = 0.006 + Math.min(0.008, state.time / 24000);
+      const isElite = state.time > 65 && state.eliteCooldown <= 0 && activeElites < 1 && Math.random() < eliteChance;
+      if (isElite) state.eliteCooldown = 35;
       const a = Math.random() * Math.PI * 2;
       const d = Math.hypot(viewW, viewH) * 0.55 + 45 + Math.random() * 80;
-      spawnEnemy(type, state.player.x + Math.cos(a) * d, state.player.y + Math.sin(a) * d, isElite);
+      spawnEnemy(type, state.player.x + Math.cos(a) * d, state.player.y + Math.sin(a) * d, isElite, null, state.swarmTime > 0);
     }
 
     // Breakable props
@@ -1876,7 +2105,9 @@
     if (allowCrit && Math.random() < st.critChance) {
       dmg *= st.critMult; isCrit = true;
     }
-    dmg = Math.max(1, Math.round(dmg));
+    const armor = e.armor || 0;
+    const minDmg = Math.max(1, Math.round(dmg * 0.22));
+    dmg = Math.max(minDmg, Math.round(dmg - armor));
     e.hp -= dmg;
     e.hitFlash = 0.11;
     if (!e.boss) {
@@ -1902,7 +2133,7 @@
     if (e.boss) {
       state.activeBoss = null;
       state.shake = Math.max(state.shake, 16);
-      state.pickups.push({ x: e.x, y: e.y, kind: 'chest', r: 18, bob: 0 });
+      state.pickups.push({ x: e.x, y: e.y, kind: 'chest', bossChest: true, r: 18, bob: 0 });
       state.runGold += Math.round(e.gold * getStats().goldMult);
       showToast(`${e.name} derrotado! Baú do Olimpo!`, 3.0);
       SFX.boom();
@@ -1915,7 +2146,7 @@
     }
 
     if (e.elite) {
-      state.pickups.push({ x: e.x, y: e.y, kind: 'chest', r: 16, bob: 0 });
+      state.pickups.push({ x: e.x, y: e.y, kind: 'chest', bossChest: false, r: 16, bob: 0 });
       addText(e.x, e.y - 20, 'BAÚ!', '#ffd75e', 16);
       SFX.chest();
     } else {
@@ -1984,7 +2215,7 @@
           p.swingPhase = 1;
           p.swingSide *= -1;
           const reach = (evo ? 185 : 112 + lvl * 14) * st.areaMult;
-          const dmg = evo ? 72 : 24 + lvl * 11;
+          const dmg = evo ? 64 : 20 + lvl * 9.5;
           const ang = p.aimAngle;
           SFX.whip();
 
@@ -2032,7 +2263,7 @@
           const cd = (evo ? 1.15 : Math.max(1.25, 2.05 - lvl * 0.12)) * st.cdMult;
           state.weaponTimers[w.id] = cd;
           const count = (evo ? 3 : lvl >= 5 ? 3 : lvl >= 3 ? 2 : 1) + st.extraProj;
-          const dmg = evo ? 78 : 30 + lvl * 11;
+          const dmg = evo ? 68 : 25 + lvl * 9.5;
           const base = findNearestEnemy(p.x, p.y, 560);
           const baseAng = base ? Math.atan2(base.y - p.y, base.x - p.x) : p.aimAngle;
           SFX.frost();
@@ -2054,7 +2285,7 @@
           state.weaponTimers[w.id] = cd;
           const count = (evo ? 3 : lvl >= 5 ? 3 : lvl >= 2 ? 2 : 1) + Math.floor(st.extraProj / 2);
           const jumps = evo ? 6 : 2 + (lvl >= 3 ? 2 : 0) + (lvl >= 5 ? 2 : 0);
-          const dmg = evo ? 85 : 32 + lvl * 14;
+          const dmg = evo ? 74 : 27 + lvl * 12;
           const used = new Set();
           SFX.thunder();
           for (let i = 0; i < count; i++) {
@@ -2083,7 +2314,7 @@
           const cd = (evo ? 0.52 : Math.max(0.65, 1.35 - lvl * 0.12)) * st.cdMult;
           state.weaponTimers[w.id] = cd;
           const count = (evo ? 5 : lvl >= 5 ? 4 : lvl >= 4 ? 3 : lvl >= 2 ? 2 : 1) + st.extraProj;
-          const dmg = evo ? 66 : 26 + lvl * 10;
+          const dmg = evo ? 58 : 22 + lvl * 8.5;
           const target = findNearestEnemy(p.x, p.y, 680);
           const baseAng = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.aimAngle;
           for (let i = 0; i < count; i++) {
@@ -2106,7 +2337,7 @@
           state.weaponTimers[w.id] = cd;
           const count = (evo ? 3 : lvl >= 5 ? 3 : lvl >= 4 ? 2 : lvl >= 2 ? 2 : 1) + Math.floor(st.extraProj / 2);
           const r = (evo ? 118 : 66 + lvl * 10) * st.areaMult;
-          const dmg = evo ? 26 : 10 + lvl * 4;
+          const dmg = evo ? 23 : 9 + lvl * 3.5;
           const dur = (evo ? 5.2 : 3.2 + (lvl >= 3 ? 1 : 0)) * st.durMult;
           for (let i = 0; i < count; i++) {
             const a = Math.random() * Math.PI * 2;
@@ -2122,7 +2353,7 @@
           const cd = (evo ? 1.45 : Math.max(1.85, 3.1 - (lvl >= 3 ? 0.6 : 0) - lvl * 0.12)) * st.cdMult;
           state.weaponTimers[w.id] = cd;
           const maxR = (evo ? 255 : 135 + lvl * 28) * st.areaMult;
-          const dmg = evo ? 68 : 22 + lvl * 10;
+          const dmg = evo ? 60 : 19 + lvl * 8.5;
           state.rings.push({ x: p.x, y: p.y, r: 22, maxR, color: evo ? '#ffe57a' : '#f2b849', life: 0.38, max: 0.38, width: evo ? 11 : 7 });
           if (lvl >= 5 || evo) {
             state.rings.push({ x: p.x, y: p.y, r: 10, maxR: maxR * 0.72, color: '#fff2b8', life: 0.28, max: 0.28, width: 5 });
@@ -2142,7 +2373,7 @@
           const cd = (evo ? 1.1 : Math.max(1.3, 2.35 - lvl * 0.16)) * st.cdMult;
           state.weaponTimers[w.id] = cd;
           const count = (evo ? 5 : lvl >= 5 ? 5 : 2 + (lvl >= 2 ? 1 : 0) + (lvl >= 3 ? 1 : 0) + (lvl >= 4 ? 1 : 0)) + Math.floor(st.extraProj / 2);
-          const dmg = evo ? 56 : 20 + lvl * 8;
+          const dmg = evo ? 50 : 17 + lvl * 7;
           for (let i = 0; i < count; i++) {
             const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
             state.projectiles.push({
@@ -2153,6 +2384,58 @@
               life: 3.4 * st.durMult, hitSet: new Set()
             });
           }
+          break;
+        }
+        case 'arco_atena': {
+          const cd = (evo ? 0.36 : Math.max(0.46, 0.88 - (lvl >= 3 ? 0.12 : 0) - lvl * 0.06)) * st.cdMult;
+          state.weaponTimers[w.id] = cd;
+          const count = (evo ? 6 : 2 + (lvl >= 2 ? 1 : 0) + (lvl >= 4 ? 1 : 0) + (lvl >= 5 ? 1 : 0)) + st.extraProj;
+          const dmg = evo ? 46 : 16 + lvl * 6.5;
+          const target = findNearestEnemy(p.x, p.y, 700);
+          const baseAng = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.aimAngle;
+          for (let i = 0; i < count; i++) {
+            const spread = count === 1 ? 0 : (i - (count - 1) / 2) * 0.12;
+            const a = baseAng + spread;
+            state.projectiles.push({
+              kind: 'arrow', x: p.x + Math.cos(a) * 16, y: p.y + Math.sin(a) * 16,
+              vx: Math.cos(a) * (evo ? 780 : 650 + lvl * 20), vy: Math.sin(a) * (evo ? 780 : 650 + lvl * 20),
+              ang: a, r: evo ? 9 : 6, dmg, evo,
+              pierce: evo ? 5 : 2 + (lvl >= 4 ? 2 : 0),
+              critBonus: lvl >= 3 ? 0.18 : 0.06,
+              life: 1.25, hitSet: new Set()
+            });
+          }
+          SFX.frost();
+          break;
+        }
+        case 'jato_poseidon': {
+          const cd = (evo ? 0.52 : Math.max(0.75, 1.35 - lvl * 0.09)) * st.cdMult;
+          state.weaponTimers[w.id] = cd;
+          const len = (evo ? 320 : 215 + lvl * 22) * st.areaMult;
+          const width = (evo ? 38 : 22 + (lvl >= 4 ? 8 : lvl * 2)) * st.areaMult;
+          const dmg = evo ? 22 : 8.5 + lvl * 3.5;
+          const target = findNearestEnemy(p.x, p.y, 580);
+          const baseAng = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.aimAngle;
+          const angles = evo
+            ? [0, 1, 2, 3].map(i => state.time * 1.4 + i * Math.PI * 0.5)
+            : lvl >= 5 ? [baseAng, baseAng - 0.52, baseAng + 0.52]
+            : lvl >= 3 ? [baseAng - 0.24, baseAng + 0.24]
+            : [baseAng];
+          const dur = evo ? 0.48 : 0.36;
+          for (const a of angles) {
+            state.beams.push({ x: p.x, y: p.y, ang: a, len, width, dmg, evo, life: dur, max: dur, tick: 0 });
+          }
+          if (evo) {
+            state.rings.push({ x: p.x, y: p.y, r: 22, maxR: 230 * st.areaMult, color: '#58ebff', life: 0.36, max: 0.36, width: 9 });
+            for (const e of state.enemies) {
+              const d = Math.hypot(e.x - p.x, e.y - p.y);
+              if (d < 230 * st.areaMult) {
+                damageEnemy(e, 34, true, (e.x - p.x) / (d || 1) * 280, (e.y - p.y) / (d || 1) * 280);
+                e.slow = Math.max(e.slow, 2.5);
+              }
+            }
+          }
+          playNoise(0.22, 720, 0.055, 'bandpass');
           break;
         }
       }
@@ -2238,7 +2521,19 @@
     if (p.dashCd > 0) p.dashCd = Math.max(0, p.dashCd - dt);
     if (p.rageTime > 0) {
       p.rageTime = Math.max(0, p.rageTime - dt);
-      if (Math.random() < 0.4) spawnParticles(p.x + (Math.random() - 0.5) * 24, p.y + (Math.random() - 0.5) * 22, '#ff771c', 1, 55, 3.2, 0.35);
+      const ch = CHAR_MAP[state.charId] || CHARACTERS[0];
+      if (Math.random() < 0.4) spawnParticles(p.x + (Math.random() - 0.5) * 24, p.y + (Math.random() - 0.5) * 22, ch.color, 1, 55, 3.2, 0.35);
+      if (state.charId === 'zeus') {
+        state.rageStrikeCd -= dt;
+        if (state.rageStrikeCd <= 0) {
+          state.rageStrikeCd = 0.42;
+          const tgt = findNearestEnemy(p.x, p.y, 520);
+          if (tgt) {
+            state.bolts.push({ x1: tgt.x, y1: tgt.y - 250, x2: tgt.x, y2: tgt.y, color: '#8ee8ff', life: 0.22, max: 0.22 });
+            damageEnemy(tgt, 52 + state.level * 4, true, 0, 0);
+          }
+        }
+      }
     }
     if (p.swingPhase > 0) p.swingPhase = Math.max(0, p.swingPhase - dt * 5.2);
 
@@ -2288,6 +2583,37 @@
     updateSpawning(dt);
     fireWeapons(dt);
     updateOrbits(dt);
+
+    // Water jet beams (Jato de Poseidon)
+    for (let i = state.beams.length - 1; i >= 0; i--) {
+      const bm = state.beams[i];
+      bm.life -= dt;
+      bm.tick -= dt;
+      bm.x = p.x; bm.y = p.y;
+      if (bm.evo) bm.ang += dt * 1.1;
+      if (bm.tick <= 0) {
+        bm.tick = 0.14;
+        const bx = Math.cos(bm.ang), by = Math.sin(bm.ang);
+        const halfW = bm.width * 0.55;
+        for (const e of state.enemies) {
+          if (e.dead) continue;
+          const ex = e.x - bm.x, ey = e.y - bm.y;
+          const proj = ex * bx + ey * by;
+          if (proj < -10 || proj > bm.len + e.r) continue;
+          const perp = Math.abs(ex * (-by) + ey * bx);
+          if (perp <= halfW + e.r) {
+            damageEnemy(e, bm.dmg, true, bx * 240, by * 240);
+            e.slow = Math.max(e.slow, bm.evo ? 2.4 : 1.5);
+          }
+        }
+        for (const pr of state.props) {
+          const ex = pr.x - bm.x, ey = pr.y - bm.y;
+          const proj = ex * bx + ey * by;
+          if (proj >= 0 && proj <= bm.len + pr.r && Math.abs(ex * (-by) + ey * bx) <= halfW + pr.r) pr.hp -= bm.dmg;
+        }
+      }
+      if (bm.life <= 0) state.beams.splice(i, 1);
+    }
 
     // Lava pools
     for (let i = state.pools.length - 1; i >= 0; i--) {
@@ -2373,6 +2699,27 @@
         for (const b of state.props) {
           if (Math.hypot(b.x - pr.x, b.y - pr.y) <= pr.r + b.r) b.hp -= pr.dmg;
         }
+      } else if (pr.kind === 'arrow') {
+        pr.x += pr.vx * dt; pr.y += pr.vy * dt;
+        for (const e of state.enemies) {
+          if (!e.dead && !pr.hitSet.has(e) && Math.hypot(e.x - pr.x, e.y - pr.y) <= pr.r + e.r + 3) {
+            pr.hitSet.add(e);
+            const bonus = Math.random() < pr.critBonus ? 1.5 : 1;
+            damageEnemy(e, pr.dmg * bonus, true, pr.vx * 0.08, pr.vy * 0.08);
+            if (pr.evo) {
+              state.rings.push({ x: e.x, y: e.y, r: 5, maxR: 48, color: '#ffe57a', life: 0.22, max: 0.22, width: 3.5 });
+              for (const s of state.enemies) {
+                if (s !== e && Math.hypot(s.x - e.x, s.y - e.y) < 48) damageEnemy(s, pr.dmg * 0.45, false, 0, 0);
+              }
+            }
+            spawnParticles(e.x, e.y, '#ffe57a', 3, 75, 2.4, 0.22);
+            pr.pierce--;
+            if (pr.pierce <= 0) { pr.life = 0; break; }
+          }
+        }
+        for (const b of state.props) {
+          if (Math.hypot(b.x - pr.x, b.y - pr.y) <= pr.r + b.r) b.hp -= pr.dmg;
+        }
       } else if (pr.kind === 'crow') {
         const tgt = findNearestEnemy(pr.x, pr.y, 460, pr.hitSet);
         if (tgt) {
@@ -2432,7 +2779,9 @@
         continue;
       }
 
-      const spd = e.speed * (e.slow > 0 ? 0.58 : 1);
+      const curSpeedScale = e.boss ? Math.min(1.65, getEnemyScaling().speedMult * 0.96) : getEnemyScaling().speedMult;
+      const effSpd = e.baseSpeed ? e.baseSpeed * curSpeedScale * (e.elite ? 1.12 : 1) * (e.swarm ? 1.22 : 1) : e.speed;
+      const spd = effSpd * (e.slow > 0 ? 0.62 : 1);
       if (e.shoots && !e.boss && dist < 240) {
         // Gorgona kites slightly
         e.x -= (dx / dist) * spd * 0.25 * dt;
@@ -2596,8 +2945,12 @@
     while (state.xp >= state.xpNeed) {
       state.xp -= state.xpNeed;
       state.level++;
-      state.xpNeed = Math.round(50 + (state.level - 1) * 28 + Math.pow(state.level - 1, 1.48) * 10);
+      state.xpNeed = calcXpNeed(state.level);
       state.pendingLevelUps++;
+      if (state.level >= 4 && state.level % 4 === 0 && state.level !== state.lastSwarmLvl) {
+        state.lastSwarmLvl = state.level;
+        triggerSwarm('level');
+      }
     }
   }
 
@@ -2630,7 +2983,7 @@
       showToast('Raio Purificador!', 2.0);
       SFX.thunder();
     } else if (pk.kind === 'chest') {
-      openChest();
+      openChest(!!pk.bossChest);
     }
   }
 
@@ -2684,7 +3037,7 @@
         pool.push({
           type: 'relic', id: r.id, name: def.name,
           tag: `NV ${r.lvl}→${r.lvl + 1}`, desc: def.desc,
-          syn: `Evolui: ${WEAPON_MAP[def.weapon].name}`
+          syn: `Evolui: ${def.weapons.map(wid => WEAPON_MAP[wid].name).join(' / ')}`
         });
       }
     }
@@ -2695,7 +3048,7 @@
           pool.push({
             type: 'relic', id: def.id, name: def.name,
             tag: 'RELÍQUIA', desc: def.desc,
-            syn: `Evolui: ${WEAPON_MAP[def.weapon].name}`
+            syn: `Evolui: ${def.weapons.map(wid => WEAPON_MAP[wid].name).join(' / ')}`
           });
         }
       }
@@ -2791,30 +3144,68 @@
     }
   }
 
-  function openChest() {
+  function openChest(isBossChest = false) {
     state.mode = 'chest';
     SFX.chest();
     const rewards = [];
-    const goldBonus = Math.round((40 + state.level * 5) * getStats().goldMult);
+    const goldBonus = Math.round(((isBossChest ? 95 : 55) + state.level * 7) * getStats().goldMult);
     state.runGold += goldBonus;
 
-    const evos = getEligibleEvolutions();
-    if (evos.length > 0) {
-      const ew = evos[0];
-      const def = WEAPON_MAP[ew.id];
-      const c = { type: 'evo', id: ew.id, name: def.evoName, desc: def.evoDesc };
-      applyUpgrade(c);
-      rewards.push({ icon: ew.id, title: `EVOLUÇÃO! ${def.evoName}`, desc: def.evoDesc });
-    } else {
-      const upgradables = state.weapons.filter(w => w.lvl < 5);
-      if (upgradables.length > 0) {
-        const uw = upgradables[Math.floor(Math.random() * upgradables.length)];
+    let powerCount = 2;
+    if (isBossChest) {
+      powerCount = state.level >= 12 ? 4 : 3;
+    } else if (state.level >= 12) {
+      powerCount = 3;
+    } else if (state.level >= 6) {
+      powerCount = Math.random() < 0.4 ? 3 : 2;
+    }
+
+    for (let k = 0; k < powerCount; k++) {
+      const evos = getEligibleEvolutions();
+      if (evos.length > 0) {
+        const ew = evos[0];
+        const def = WEAPON_MAP[ew.id];
+        applyUpgrade({ type: 'evo', id: ew.id, name: def.evoName, desc: def.evoDesc });
+        rewards.push({ icon: ew.id, title: `EVOLUÇÃO! ${def.evoName}`, desc: def.evoDesc });
+        continue;
+      }
+      const upW = state.weapons.filter(w => w.lvl < 5 && !w.evolved);
+      const upR = state.relics.filter(r => r.lvl < 5);
+      const newW = state.weapons.length < 6 ? WEAPONS.filter(d => !state.weapons.some(w => w.id === d.id)) : [];
+      const newR = state.relics.length < 6 ? RELICS.filter(d => !state.relics.some(r => r.id === d.id)) : [];
+
+      if (upW.length > 0 && (Math.random() < 0.58 || (!upR.length && !newW.length && !newR.length))) {
+        const uw = upW[Math.floor(Math.random() * upW.length)];
         const def = WEAPON_MAP[uw.id];
         applyUpgrade({ type: 'weapon', id: uw.id });
         rewards.push({ icon: uw.id, title: `${def.name} (Nv ${uw.lvl})`, desc: def.upgrades[uw.lvl - 1] || def.desc });
+      } else if (upR.length > 0 && (Math.random() < 0.55 || (!newW.length && !newR.length))) {
+        const ur = upR[Math.floor(Math.random() * upR.length)];
+        const def = RELIC_MAP[ur.id];
+        applyUpgrade({ type: 'relic', id: ur.id });
+        rewards.push({ icon: ur.id, title: `${def.name} (Nv ${ur.lvl})`, desc: def.desc });
+      } else if (newW.length > 0) {
+        const nw = newW[Math.floor(Math.random() * newW.length)];
+        applyUpgrade({ type: 'weapon', id: nw.id });
+        rewards.push({ icon: nw.id, title: `NOVA ARMA: ${nw.name}`, desc: nw.desc });
+      } else if (newR.length > 0) {
+        const nr = newR[Math.floor(Math.random() * newR.length)];
+        applyUpgrade({ type: 'relic', id: nr.id });
+        rewards.push({ icon: nr.id, title: `NOVA RELÍQUIA: ${nr.name}`, desc: nr.desc });
+      } else {
+        state.runGold += 60;
+        state.player.hp = Math.min(state.player.maxHp, state.player.hp + 35);
+        rewards.push({ icon: 'gold', title: 'Tesouro Divino (+60 ◈)', desc: 'Todas as armas/relíquias no máximo! +35 HP.' });
       }
     }
     rewards.push({ icon: 'gold', title: `+${goldBonus} Dracmas de Ouro`, desc: 'Use no Altar de Esparta para upgrades permanentes.' });
+
+    const sub = isBossChest
+      ? `BAÚ DO CHEFE — ${powerCount} PODERES LENDÁRIOS!`
+      : powerCount >= 3
+        ? `BAÚ LENDÁRIO — ${powerCount} PODERES!`
+        : `BAÚ DUPLO — ${powerCount} PODERES!`;
+    document.getElementById('chestSub').textContent = sub;
 
     const list = document.getElementById('chestList');
     list.innerHTML = rewards.map(rw => `
@@ -2828,7 +3219,7 @@
     `).join('');
     updateHudSlots();
     document.getElementById('chestScreen').classList.remove('hidden');
-    rumbleGamepad(170, 0.4, 0.4);
+    rumbleGamepad(220, 0.45, 0.55);
     onGamepadModeChange(0.32);
   }
 
@@ -2873,6 +3264,9 @@
     if (pause && state.mode === 'playing') {
       state.mode = 'paused';
       const st = getStats();
+      const pCh = CHAR_MAP[state.charId] || CHARACTERS[0];
+      const pSc = getEnemyScaling();
+      document.getElementById('pauseSub').textContent = `${pCh.name} (${pCh.title}) · ${STAGES[state.stageId].name} · Horda ×${pSc.hpMult.toFixed(1)} (Arm. ${pSc.armor})`;
       document.getElementById('pauseStats').innerHTML = `
         <div class="stat-box"><div class="stat-val">${formatTime(state.time)}</div><div class="stat-lbl">Tempo</div></div>
         <div class="stat-box"><div class="stat-val">${state.kills}</div><div class="stat-lbl">Abates</div></div>
@@ -2990,7 +3384,18 @@
   }
   function renderCodex() {
     const grid = document.getElementById('codexGrid');
-    if (codexTab === 'weapons') {
+    if (codexTab === 'heroes') {
+      grid.innerHTML = CHARACTERS.map(ch => `
+        <div class="codex-card" style="border-color:${ch.color}66">
+          <div class="codex-icon" style="background:${ch.color}22;border-color:${ch.color}">${ICONS[ch.icon]}</div>
+          <div>
+            <h4>${ch.name} — ${ch.title}</h4>
+            <p>HP ${ch.hp} · Vel ${ch.speed} · Armadura ${ch.armor} · ${ch.bonusText}</p>
+            <div class="codex-evo">Arma inicial: ${WEAPON_MAP[ch.weapon].name}</div>
+          </div>
+        </div>
+      `).join('');
+    } else if (codexTab === 'weapons') {
       grid.innerHTML = WEAPONS.map(w => `
         <div class="codex-card">
           <div class="codex-icon">${ICONS[w.id]}</div>
@@ -3008,7 +3413,7 @@
           <div>
             <h4>${r.name}</h4>
             <p>${r.desc}</p>
-            <div class="codex-evo">Evolui: ${WEAPON_MAP[r.weapon].name}</div>
+            <div class="codex-evo">Evolui: ${r.weapons.map(wid => WEAPON_MAP[wid].name).join(' / ')}</div>
           </div>
         </div>
       `).join('');
@@ -3029,6 +3434,29 @@
 
   function renderTitle() {
     document.getElementById('titleGold').textContent = saveData.gold;
+    const cg = document.getElementById('charGrid');
+    if (cg) {
+      cg.innerHTML = '';
+      for (const ch of CHARACTERS) {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `char-card ${state.charId === ch.id ? 'selected' : ''}`;
+        card.style.setProperty('--cc', ch.color);
+        card.innerHTML = `
+          ${ICONS[ch.icon]}
+          <div class="char-name">${ch.name}</div>
+          <div class="char-role">${WEAPON_MAP[ch.weapon].name.replace(' de ', ' ')}</div>
+          <div class="char-bonus">${ch.bonusText}</div>
+        `;
+        card.addEventListener('click', () => {
+          state.charId = ch.id;
+          saveData.selectedChar = ch.id;
+          persistSave();
+          renderTitle();
+        });
+        cg.appendChild(card);
+      }
+    }
     const sg = document.getElementById('stageGrid');
     sg.innerHTML = '';
     for (const st of Object.values(STAGES)) {
@@ -3087,6 +3515,8 @@
     document.getElementById('hudKills').textContent = `${state.kills} Abates`;
     document.getElementById('hudGold').textContent = `${state.runGold} Dracmas`;
     document.getElementById('hudTimer').textContent = formatTime(state.time);
+    document.getElementById('hudHorde').textContent = `Horda ×${getEnemyScaling().hpMult.toFixed(1)}`;
+    document.getElementById('swarmBadge').classList.toggle('hidden', state.swarmTime <= 0);
 
     document.getElementById('hpFill').style.width = `${Math.max(0, Math.min(100, (p.hp / p.maxHp) * 100))}%`;
     document.getElementById('hpText').textContent = `${Math.ceil(p.hp)} / ${p.maxHp} HP`;
@@ -3273,6 +3703,109 @@
     drawBlade(bladeR.x, bladeR.y, Math.atan2(bladeR.y - wRy, bladeR.x - wRx), rage, rage ? 1.25 : 1.05);
   }
 
+  function drawHero(charId, x, y, aimAngle, walkPhase, bladeL, bladeR, rage, hurtFlash = false, alpha = 1) {
+    if (charId === 'kratos' || !CHAR_MAP[charId]) {
+      drawSpartan(x, y, aimAngle, walkPhase, bladeL, bladeR, rage, hurtFlash, alpha);
+      return;
+    }
+    const ch = CHAR_MAP[charId];
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+
+    ctx.fillStyle = 'rgba(0,0,0,0.44)';
+    ctx.beginPath(); ctx.ellipse(0, 14, 16, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+    if (rage) {
+      const grad = ctx.createRadialGradient(0, 0, 6, 0, 0, 44);
+      grad.addColorStop(0, ch.color + 'aa');
+      grad.addColorStop(0.6, ch.color + '44');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.fill();
+      ctx.scale(1.12, 1.12);
+    }
+
+    const stride = Math.sin(walkPhase) * 5;
+    ctx.fillStyle = charId === 'poseidon' ? '#12465c' : charId === 'hades' ? '#1a2020' : '#3a2419';
+    ctx.strokeStyle = ch.color; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.ellipse(-5.5, 11 + stride * 0.45, 4.5, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(5.5, 11 - stride * 0.45, 4.5, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    const robe = charId === 'zeus' ? '#1f4f7d' : charId === 'atena' ? '#e8e0cf' : charId === 'poseidon' ? '#12708a' : charId === 'hades' ? '#202b2a' : '#6e1410';
+    ctx.fillStyle = robe;
+    ctx.beginPath(); ctx.moveTo(-10, 2); ctx.lineTo(10, 2); ctx.lineTo(13, 12); ctx.lineTo(-13, 12); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = charId === 'hades' ? '#4be0a8' : '#e6b84c';
+    ctx.fillRect(-10, 2, 20, 2.8);
+
+    const skin = hurtFlash ? '#ffb4a2' : (charId === 'hades' ? '#8c9c9a' : charId === 'atena' ? '#f0d8c0' : '#dfd4c9');
+    ctx.fillStyle = charId === 'atena' ? '#f2c852' : charId === 'ares' ? '#40302b' : charId === 'poseidon' ? '#199bb0' : charId === 'hades' ? '#243030' : skin;
+    ctx.strokeStyle = '#382c26'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.ellipse(0, -3, 12, 9.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = skin;
+    ctx.beginPath(); ctx.arc(0, -13.5, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    const fx = Math.cos(aimAngle) * 2.2;
+    if (charId === 'zeus') {
+      ctx.fillStyle = '#f2f7fc';
+      ctx.beginPath(); ctx.arc(0, -17, 9.2, Math.PI, 0); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-7.8, -12.5); ctx.quadraticCurveTo(0, -2, 7.8, -12.5); ctx.fill();
+      ctx.strokeStyle = '#ffd859'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(-6, -21); ctx.lineTo(-3, -24); ctx.lineTo(0, -21); ctx.lineTo(3, -24); ctx.lineTo(6, -21); ctx.stroke();
+      ctx.fillStyle = '#75e8ff'; ctx.fillRect(-4.3 + fx, -15, 2.7, 2); ctx.fillRect(1.7 + fx, -15, 2.7, 2);
+      ctx.strokeStyle = '#8ef0ff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(14, -4); ctx.lineTo(19, -9); ctx.lineTo(16, -2); ctx.lineTo(21, -5); ctx.stroke();
+    } else if (charId === 'atena') {
+      ctx.fillStyle = '#c9261b';
+      ctx.beginPath(); ctx.ellipse(0, -23.5, 6.5, 4.2, -0.1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f2c44c'; ctx.strokeStyle = '#6b470c'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(0, -14.5, 9.4, Math.PI, 0.15); ctx.lineTo(8, -10); ctx.lineTo(-8, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1b110c'; ctx.fillRect(-4.2 + fx, -14.5, 2.6, 1.9); ctx.fillRect(1.6 + fx, -14.5, 2.6, 1.9);
+      ctx.save(); ctx.rotate(aimAngle);
+      ctx.strokeStyle = '#ffd659'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.arc(10, 0, 12, -1.1, 1.1); ctx.stroke();
+      ctx.strokeStyle = '#fff8dc'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(15, -10.5); ctx.lineTo(15, 10.5); ctx.stroke();
+      ctx.restore();
+    } else if (charId === 'poseidon') {
+      ctx.fillStyle = '#15506c';
+      ctx.beginPath(); ctx.arc(0, -17, 9.2, Math.PI, 0); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-7.8, -12.5); ctx.quadraticCurveTo(0, -2, 7.8, -12.5); ctx.fill();
+      ctx.strokeStyle = '#ffe072'; ctx.lineWidth = 2.1;
+      ctx.beginPath(); ctx.moveTo(-6, -21); ctx.lineTo(0, -24.5); ctx.lineTo(6, -21); ctx.stroke();
+      ctx.fillStyle = '#75f9ff'; ctx.fillRect(-4.2 + fx, -15, 2.6, 2); ctx.fillRect(1.6 + fx, -15, 2.6, 2);
+      ctx.save(); ctx.rotate(aimAngle);
+      ctx.strokeStyle = '#f2c852'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(-8, 8); ctx.lineTo(20, 8); ctx.stroke();
+      ctx.strokeStyle = '#8ef9ff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(20, 2); ctx.lineTo(27, 2); ctx.moveTo(20, 8); ctx.lineTo(29, 8); ctx.moveTo(20, 14); ctx.lineTo(27, 14); ctx.moveTo(20, 2); ctx.lineTo(20, 14); ctx.stroke();
+      ctx.restore();
+    } else if (charId === 'hades') {
+      ctx.fillStyle = '#171d1d'; ctx.strokeStyle = '#4be0a8'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-8, -19); ctx.lineTo(-5, -25); ctx.lineTo(0, -21); ctx.lineTo(5, -25); ctx.lineTo(8, -19); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#63ffc5'; ctx.fillRect(-4.4 + fx, -15, 2.8, 2.1); ctx.fillRect(1.6 + fx, -15, 2.8, 2.1);
+      const t = performance.now() * 0.004;
+      for (let i = 0; i < 2; i++) {
+        const a = t + i * Math.PI;
+        ctx.fillStyle = '#63ffc5'; ctx.beginPath(); ctx.arc(Math.cos(a) * 20, Math.sin(a) * 16 - 4, 3.6, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (charId === 'ares') {
+      ctx.fillStyle = '#c41d15';
+      ctx.beginPath(); ctx.ellipse(0, -24, 5.5, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#362a26'; ctx.strokeStyle = '#e6ad47'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(0, -14, 9.6, Math.PI, 0.2); ctx.lineTo(8, -9); ctx.lineTo(-8, -9); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ff6338'; ctx.fillRect(-4.2 + fx, -14.5, 2.6, 1.9); ctx.fillRect(1.6 + fx, -14.5, 2.6, 1.9);
+      ctx.save(); ctx.rotate(aimAngle);
+      ctx.strokeStyle = '#e6ad47'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(-10, 9); ctx.lineTo(22, 9); ctx.stroke();
+      ctx.fillStyle = '#ff6b2c'; ctx.beginPath(); ctx.moveTo(28, 9); ctx.lineTo(19, 5); ctx.lineTo(19, 13); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
   function drawEnemy(e) {
     ctx.save();
     ctx.translate(e.x, e.y);
@@ -3385,7 +3918,10 @@
       const a = t * 1.9;
       const bl = { x: Math.cos(a) * chainR, y: hy + Math.sin(a) * chainR };
       const br = { x: Math.cos(a + Math.PI) * chainR, y: hy + Math.sin(a + Math.PI) * chainR };
-      drawSpartan(0, hy, Math.sin(t * 0.7) * 0.4, t * 2, bl, br, false, false, 1);
+      const tch = CHAR_MAP[state.charId] || CHARACTERS[0];
+      ctx.strokeStyle = tch.color + '88'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, hy, chainR + 10, 0, Math.PI * 2); ctx.stroke();
+      drawHero(state.charId, 0, hy, Math.sin(t * 0.7) * 0.4, t * 2, bl, br, false, false, 1);
       ctx.restore();
       return;
     }
@@ -3465,7 +4001,7 @@
 
     // Dash afterimages
     for (const im of state.afterimages) {
-      drawSpartan(im.x, im.y, im.ang, 0, { x: im.x - 16, y: im.y + 8 }, { x: im.x + 16, y: im.y + 8 }, true, false, (im.life / im.max) * 0.35);
+      drawHero(state.charId, im.x, im.y, im.ang, 0, { x: im.x - 16, y: im.y + 8 }, { x: im.x + 16, y: im.y + 8 }, true, false, (im.life / im.max) * 0.35);
     }
 
     // Enemies
@@ -3502,7 +4038,7 @@
 
     // Player (bald Kratos-inspired Spartan)
     const p = state.player;
-    drawSpartan(p.x, p.y, p.aimAngle, p.walkPhase, p.bladeL, p.bladeR, p.rageTime > 0, p.invuln > 0.36, 1);
+    drawHero(state.charId, p.x, p.y, p.aimAngle, p.walkPhase, p.bladeL, p.bladeR, p.rageTime > 0, p.invuln > 0.36, 1);
 
     // Weapon slashes (fiery chain whip arcs)
     for (const sl of state.slashes) {
@@ -3523,6 +4059,25 @@
       ctx.restore();
     }
 
+    // Water jet beams (Jato de Poseidon)
+    for (const bm of state.beams) {
+      const t = Math.max(0, bm.life / bm.max);
+      ctx.save();
+      ctx.translate(bm.x, bm.y);
+      ctx.rotate(bm.ang);
+      ctx.globalAlpha = Math.min(1, t * 1.4) * 0.92;
+      ctx.fillStyle = bm.evo ? '#0d7fb5' : '#126e9e';
+      ctx.beginPath(); ctx.roundRect(10, -bm.width * 0.55, bm.len - 10, bm.width * 1.1, bm.width * 0.5); ctx.fill();
+      ctx.fillStyle = bm.evo ? '#47ebff' : '#35d2f2';
+      ctx.beginPath(); ctx.roundRect(12, -bm.width * 0.34, bm.len - 14, bm.width * 0.68, bm.width * 0.35); ctx.fill();
+      ctx.fillStyle = 'rgba(235,253,255,0.88)';
+      ctx.beginPath(); ctx.roundRect(14, -bm.width * 0.14, bm.len - 18, bm.width * 0.28, bm.width * 0.2); ctx.fill();
+      const splashR = bm.width * (0.55 + Math.sin(state.time * 22) * 0.12);
+      ctx.fillStyle = 'rgba(195,248,255,0.75)';
+      ctx.beginPath(); ctx.arc(bm.len, 0, splashR, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
     // Projectiles
     for (const pr of state.projectiles) {
       ctx.save();
@@ -3539,6 +4094,14 @@
         ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(14, 0); ctx.stroke();
         ctx.fillStyle = '#fff1a6';
         ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(10, -5); ctx.lineTo(10, 5); ctx.closePath(); ctx.fill();
+      } else if (pr.kind === 'arrow') {
+        ctx.rotate(pr.ang);
+        ctx.strokeStyle = pr.evo ? '#fff6a8' : '#f4cb58'; ctx.lineWidth = pr.evo ? 3 : 2.2;
+        ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(10, 0); ctx.stroke();
+        ctx.fillStyle = '#fff9d6';
+        ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(6, -4); ctx.lineTo(6, 4); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#ff6d32'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-19, -4); ctx.moveTo(-14, 0); ctx.lineTo(-19, 4); ctx.stroke();
       } else if (pr.kind === 'crow') {
         ctx.rotate(Math.atan2(pr.vy, pr.vx));
         ctx.fillStyle = pr.evo ? '#7dffcf' : '#4ad6a1';
@@ -3693,11 +4256,32 @@
       if (remote && typeof remote === 'object' && Object.keys(remote).length > 0) {
         saveData = mergeSave(remote);
         state.stageId = saveData.selectedStage;
+        state.charId = saveData.selectedChar;
         resizeCanvas();
         if (state.mode === 'title') renderTitle();
       }
     }).catch(() => {});
   }
+  window.__furiaDebug = {
+    getState: () => ({
+      mode: state.mode, charId: state.charId, stageId: state.stageId,
+      level: state.level, xp: state.xp, xpNeed: state.xpNeed,
+      weapons: state.weapons.map(w => ({ ...w })),
+      relics: state.relics.map(r => ({ ...r })),
+      enemies: state.enemies.length,
+      beams: state.beams.length,
+      projectiles: state.projectiles.map(pr => pr.kind),
+      swarmTime: state.swarmTime,
+      eliteCooldown: state.eliteCooldown,
+      scaling: getEnemyScaling(),
+      power: getPlayerPowerScore()
+    }),
+    calcXpNeed,
+    triggerSwarm: () => triggerSwarm('test'),
+    openChest: (isBoss = false) => openChest(isBoss),
+    setLevel: (lvl) => { state.level = lvl; state.xpNeed = calcXpNeed(lvl); updateHud(); },
+    stageStats: () => STAGES
+  };
   requestAnimationFrame(loop);
 })();
 </script>
