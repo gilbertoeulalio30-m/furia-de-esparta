@@ -47,12 +47,14 @@ func findChromiumBrowser() string {
 	return ""
 }
 
-func launchGameWindow(url, profileDir string) (<-chan struct{}, bool) {
+func launchGameWindow(url, profileDir string) <-chan struct{} {
 	if browser := findChromiumBrowser(); browser != "" {
 		_ = os.MkdirAll(profileDir, 0o755)
 		cmd := exec.Command(
 			browser,
 			"--app="+url,
+			"--new-window",
+			"--disable-features=msEdgeStartupBoost",
 			"--window-size=1280,760",
 			"--user-data-dir="+profileDir,
 			"--no-first-run",
@@ -65,12 +67,12 @@ func launchGameWindow(url, profileDir string) (<-chan struct{}, bool) {
 				_ = cmd.Wait()
 				close(done)
 			}()
-			return done, true
+			return done
 		}
 	}
 
 	fallback := exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", url)
 	fallback.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	_ = fallback.Start()
-	return nil, false
+	return nil
 }

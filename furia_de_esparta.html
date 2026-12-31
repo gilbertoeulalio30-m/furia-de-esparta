@@ -823,10 +823,22 @@
   }
 
   if (IS_LOCAL_APP) {
-    setInterval(() => {
-      try { fetch('/__ping', { method: 'POST' }).catch(() => {}); } catch (_) {}
-    }, 3000);
-    try { fetch('/__ping', { method: 'POST' }).catch(() => {}); } catch (_) {}
+    const sendPing = () => {
+      try { fetch('/__ping', { method: 'POST', keepalive: true }).catch(() => {}); } catch (_) {}
+    };
+    const sendBye = () => {
+      try {
+        if (navigator.sendBeacon && navigator.sendBeacon('/__bye')) return;
+      } catch (_) {}
+      try { fetch('/__bye', { method: 'POST', keepalive: true }).catch(() => {}); } catch (_) {}
+    };
+    setInterval(sendPing, 2000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) sendPing();
+    });
+    window.addEventListener('pagehide', sendBye);
+    window.addEventListener('beforeunload', sendBye);
+    sendPing();
   }
 
   // ==================== INLINE SVG ICONS ====================

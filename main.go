@@ -18,6 +18,36 @@ var gameHTML []byte
 
 const maxSaveBytes = 64 * 1024
 
+type lifecycleState struct {
+	mu       sync.Mutex
+	seenPing bool
+	lastPing time.Time
+	byeAt    time.Time
+}
+
+func (lc *lifecycleState) MarkPing(now time.Time) {
+	lc.mu.Lock()
+	lc.seenPing = true
+	lc.lastPing = now
+	lc.byeAt = time.Time{}
+	lc.mu.Unlock()
+}
+
+func (lc *lifecycleState) MarkBye(now time.Time) {
+	lc.mu.Lock()
+	lc.byeAt = now
+	lc.mu.Unlock()
+}
+
+func (lc *lifecycleState) Snapshot() (seenPing bool, lastPing, byeAt time.Time) {
+	lc.mu.Lock()
+	seenPing = lc.seenPing
+	lastPing = lc.lastPing
+	byeAt = lc.byeAt
+	lc.mu.Unlock()
+	return
+}
+
 func resolveDataDir() string {
 	if appData := os.Getenv("APPDATA"); appData != "" {
 		return filepath.Join(appData, "FuriaDeEsparta")
@@ -28,7 +58,7 @@ func resolveDataDir() string {
 	return filepath.Join(os.TempDir(), "FuriaDeEsparta")
 }
 
-func newHandler(savePath string, onPing func()) http.Handler {
+func newHandler(savePath string, onPing func(), onBye func()) http.Handler {
 	var saveMu sync.Mutex
 	mux := http.NewServeMux()
 
@@ -56,6 +86,17 @@ func newHandler(savePath string, onPing func()) http.Handler {
 		}
 		if onPing != nil {
 			onPing()
+		}
+		w.WriteHeader(http.StatusNoContent)
+	})
+
+	mux.HandleFunc("/__bye", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		if onBye != nil {
+			onBye()
 		}
 		w.WriteHeader(http.StatusNoContent)
 	})
@@ -108,6 +149,54 @@ func newHandler(savePath string, onPing func()) http.Handler {
 	return mux
 }
 
+// waitForShutdown blocks until the game window cleanly closes, times out, or
+// fails to connect. Early launcher exits (common with Edge Startup Boost or
+// multi-process handoff on Windows) are intentionally ignored.
+func waitForShutdown(
+	lc *lifecycleState,
+	doneCh <-chan struct{},
+	checkInterval, startupGrace, idleTimeout, byeGrace, minDoneAge time.Duration,
+) {
+	startedAt := time.Now()
+	var procExitedAt time.Time
+
+	ticker := time.NewTicker(checkInterval)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case _, ok := <-doneCh:
+			if !ok || true {
+				if procExitedAt.IsZero() {
+					procExitedAt = time.Now()
+				}
+				doneCh = nil
+			}
+		case now := <-ticker.C:
+			seenPing, lastPing, byeAt := lc.Snapshot()
+
+			if !byeAt.IsZero() && now.Sub(byeAt) >= byeGrace && !lastPing.After(byeAt) {
+				return
+			}
+
+			if seenPing && !procExitedAt.IsZero() &&
+				procExitedAt.Sub(startedAt) >= minDoneAge &&
+				now.Sub(procExitedAt) >= byeGrace &&
+				!lastPing.After(procExitedAt) {
+				return
+			}
+
+			if seenPing && now.Sub(lastPing) >= idleTimeout {
+				return
+			}
+
+			if !seenPing && now.Sub(startedAt) >= startupGrace {
+				return
+			}
+		}
+	}
+}
+
 func listenLocal() (net.Listener, error) {
 	ln, err := net.Listen("tcp", "127.0.0.1:47821")
 	if err == nil {
@@ -122,15 +211,7 @@ func main() {
 	savePath := filepath.Join(dataDir, "save.json")
 	profileDir := filepath.Join(dataDir, "profile")
 
-	var mu sync.Mutex
-	seenPing := false
-	lastPing := time.Now()
-	onPing := func() {
-		mu.Lock()
-		seenPing = true
-		lastPing = time.Now()
-		mu.Unlock()
-	}
+	lc := &lifecycleState{}
 
 	ln, err := listenLocal()
 	if err != nil {
@@ -139,7 +220,11 @@ func main() {
 	defer ln.Close()
 
 	srv := &http.Server{
-		Handler:           newHandler(savePath, onPing),
+		Handler: newHandler(
+			savePath,
+			func() { lc.MarkPing(time.Now()) },
+			func() { lc.MarkBye(time.Now()) },
+		),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	go func() {
@@ -147,27 +232,17 @@ func main() {
 	}()
 
 	url := "http://" + ln.Addr().String() + "/"
-	doneCh, waited := launchGameWindow(url, profileDir)
+	doneCh := launchGameWindow(url, profileDir)
 
-	if waited {
-		<-doneCh
-	} else {
-		ticker := time.NewTicker(2 * time.Second)
-		defer ticker.Stop()
-		startedAt := time.Now()
-		for range ticker.C {
-			mu.Lock()
-			seen := seenPing
-			idle := time.Since(lastPing)
-			mu.Unlock()
-			if seen && idle > 20*time.Second {
-				break
-			}
-			if !seen && time.Since(startedAt) > 60*time.Second {
-				break
-			}
-		}
-	}
+	waitForShutdown(
+		lc,
+		doneCh,
+		500*time.Millisecond,
+		90*time.Second,
+		15*time.Second,
+		2500*time.Millisecond,
+		3*time.Second,
+	)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()

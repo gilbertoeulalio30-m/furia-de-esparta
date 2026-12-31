@@ -2,10 +2,8 @@
 
 package main
 
-func launchGameWindow(url, profileDir string) (<-chan struct{}, bool) {
+func launchGameWindow(url, profileDir string) <-chan struct{} {
 	_ = url
 	_ = profileDir
-	done := make(chan struct{})
-	close(done)
-	return done, false
+	return nil
 }
