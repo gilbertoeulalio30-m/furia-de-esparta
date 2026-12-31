@@ -4,7 +4,10 @@ Jogo leve estilo *Vampire Survivors* em português, 100% offline e com **suporte
 
 ## Como baixar e jogar no Windows
 
-Você pode baixar os arquivos prontos direto na aba **Releases** deste repositório (`v1.0.0`):
+Baixe diretamente pelos links abaixo (100% offline, zero instalação):
+
+- **Download direto do executável Windows (64-bit):** [FuriaDeEsparta.exe](https://github.com/gilbertoeulalio30-m/furia-de-esparta/raw/main/FuriaDeEsparta.exe)
+- **Download direto da versão portátil HTML5:** [furia_de_esparta.html](https://github.com/gilbertoeulalio30-m/furia-de-esparta/raw/main/furia_de_esparta.html)
 
 1. **Executável nativo (`FuriaDeEsparta.exe`)** — Dê duplo clique em `FuriaDeEsparta.exe`. O jogo abre em janela própria dedicada (via Microsoft Edge ou Google Chrome em modo `--app`, ou no navegador padrão como fallback), sem janela preta de console, salva automaticamente seu progresso em `%APPDATA%\FuriaDeEsparta\save.json` e encerra sozinho ao fechar a janela.
    - *Observação:* como o executável não possui assinatura digital paga, o Windows SmartScreen pode exibir o aviso padrão. Clique em **Mais informações → Executar assim mesmo**.
