@@ -2,7 +2,7 @@
 
 Jogo leve estilo *Vampire Survivors* em português, 100% offline e com **suporte a controle/joystick (Xbox, PlayStation e USB/Bluetooth)**, feito para rodar liso até em PCs modestos no Windows.
 
-Agora na versão **v1.1.0**: **6 Deuses Jogáveis** (*Kratos, Zeus, Atena, Poseidon, Hades e Ares*), **10 armas + 10 evoluções míticas**, **escalonamento exponencial** dos inimigos, **enxames frenéticos** e **baús raros com 2 a 4 poderes**!
+Agora na versão **v1.2.0**: **6 Deuses Jogáveis**, **10 armas + 10 evoluções míticas**, **9 relíquias** (incluindo *Asas de Ícaro* para Esquiva), **limite de velocidade justa** dos inimigos de perto, **vida espalhada pelo mapa**, **dificuldades reequilibradas** e **5 chefes com visual exclusivo estilo God of War**!
 
 ## Como baixar e jogar no Windows
 
@@ -15,6 +15,22 @@ Baixe diretamente pelos links abaixo (100% offline, zero instalação):
    - *Observação:* como o executável não possui assinatura digital paga, o Windows SmartScreen pode exibir o aviso padrão. Clique em **Mais informações → Executar assim mesmo**.
 2. **Arquivo único (`furia_de_esparta.html`)** — Dê duplo clique direto no arquivo `.html` para abrir instantaneamente em qualquer navegador (Edge, Chrome, Firefox, Opera). O progresso fica salvo no armazenamento local do navegador.
 
+## Novidades da v1.2.0
+
+- **Limite de velocidade perto do jogador:** inimigos comuns e Elites dourados nunca mais correm mais rápido que você quando estão próximos (`dist <= 280px` ficam limitados a `84–86%` da sua velocidade de caminhada), permitindo sempre esquivar e reposicionar.
+- **Mais vida espalhada pelo mapa inteiro:** cálices de vida (`+38 HP`) com brilho carmesim surgem continuamente à sua volta em distância equilibrada (mínimo `300px` entre si), e ânforas/braseiros se reciclam conforme você explora.
+- **Nova Relíquia — *Asas de Ícaro*:** `-18%` tempo de recarga da Esquiva, `+12%` alcance e explosão ígnea ao esquivar por nível! (Agora são **9 Relíquias**.)
+- **Dificuldades Difícil e Lendário suavizadas:**
+  - *Ruínas de Esparta* (Normal): HP `1.0×`, Dano `1.0×`, Armadura `0`, `1.0× XP/◈`
+  - *Campos do Tártaro* (Difícil): HP `1.32×`, Dano `1.14×`, Vel `1.06×`, Armadura `2`, `1.35× XP/◈`
+  - *Monte Olimpo* (Lendário): HP `1.78×`, Dano `1.30×`, Vel `1.12×`, Armadura `5`, `1.75× XP/◈`
+- **Visuais exclusivos estilo God of War para os 5 Chefes**, com nameplate acima do chefe, ícones próprios no Grimório e seta vermelha-dourada na borda da tela quando fora de visão:
+  - **Minotauro Rei** (`02:00`): armadura com fornalha no peito, argola dourada, chifres com anéis de ferro e machado duplo em chamas.
+  - **Medusa Gorgona** (`04:00`): cauda serpentina ondulante, 6 serpentes animadas no cabelo e olhos verde-neon petrificantes.
+  - **Ciclope Colosso** (`06:00`): ombreira de espinhos, cicatriz, único olho gigante central e clava de pedra com espinhos.
+  - **Cérbero Alfa** (`08:00`): juba de fogo, correntes quebradas e 3 cabeças caninas rosnando.
+  - **Titã do Caos** (`10:00`, Chefe Final): corpo de obsidiana com fissuras de lava, coroa vulcânica, correntes douradas e rochas em chamas orbitando.
+
 ## 6 Personagens Jogáveis
 
 | Herói | Título | Arma Inicial | Bônus & Fúria |
@@ -26,48 +42,19 @@ Baixe diretamente pelos links abaixo (100% offline, zero instalação):
 | **Hades** | Rei do Submundo | *Corvos de Hades* | HP 126 · `+0.8 Regen/s & +25% Coleta` (*Ceifa das Almas*) |
 | **Ares** | Deus da Guerra | *Lança de Esparta* | HP 148 · Arm. 3 · `+18% Dano` (*Carnificina de Ares*) |
 
-## Controles — Teclado e Mouse/Toque
+## Controles — Teclado, Mouse/Toque e Joystick
 
-| Ação | Tecla / Controle |
-| --- | --- |
-| Mover | `W` `A` `S` `D` ou Setas (ou clique/toque e arraste) |
-| Esquiva Espartana (dash invencível) | `Shift` |
-| Fúria Divina (quando barra chegar a 100%) | `Espaço`, `E` ou clique na barra |
-| Escolher bênção no Level-Up | `1`, `2`, `3` (ou clique no card) |
-| Rerrolar escolhas no Level-Up | `R` ou botão **Rerrolar** |
-| Pausar / ver build e opções | `Esc` ou `P` |
-
-## Controles — Joystick / Gamepad (Xbox, PlayStation e USB)
-
-Conecte o controle e aperte qualquer botão: o indicador **Controle: Conectado** acende no canto superior direito da tela inicial.
-
-| Ação | Xbox | PlayStation | Função |
-| --- | --- | --- | --- |
-| Mover / Navegar menus | Analógico Esq. / D-Pad | Analógico Esq. / D-Pad | Move o herói e seleciona opções |
-| Confirmar | `A` | `✕` | Seleciona botão ou card no Level-Up |
-| Esquiva / Voltar | `B` ou `LB` | `○` ou `L1` | Esquiva em combate; volta/fecha nos menus |
-| Fúria Divina | `Y`, `RB` ou `RT` | `△`, `R1` ou `R2` | Ativa a Fúria quando cheia (100%) |
-| Rerrolar no Level-Up | `X` | `□` | Sorteia novas opções de bênção |
-| Trocar herói (tela inicial) | `LB` / `RB` | `L1` / `R1` | Alterna entre os 6 deuses |
-| Trocar fase (tela inicial) | `LT` / `RT` | `L2` / `R2` | Alterna entre as 3 fases |
-| Iniciar / Pausar | `Start` | `Options` | Inicia jogo, pausa e retoma |
-
-> Inclui **vibração leve (rumble)** na Esquiva, Fúria, dano recebido, Level-Up e Baú do Olimpo (nos controles compatíveis). Se quiser desempenho máximo em notebooks antigos, ative o **Modo Ultra-Leve** na tela inicial ou no menu de pausa.
-
-## Progressão, Enxames e Balanceamento (v1.1.0)
-
-- **Curva de XP mais longa e estratégica** (`Nv 1→2`: 95 XP; `Nv 5→6`: 510 XP; `Nv 10→11`: 1339 XP).
-- **3 Fases com resistência e armadura crescentes**:
-  - *Ruínas de Esparta* (Normal · Armadura 0 · `1.0× XP/◈`)
-  - *Campos do Tártaro* (Difícil · HP `1.65×` · Armadura 4 · `1.35× XP/◈`)
-  - *Monte Olimpo* (Lendário · HP `2.55×` · Armadura 10 · `1.75× XP/◈`)
-- **Escalonamento exponencial (`Horda ×X.X`):** quanto mais forte e alto seu nível/build, mais resistentes, fortes e rápidos ficam os inimigos e chefes — e mais inimigos surgem ao mesmo tempo.
-- **Enxames periódicos e por nível:** a cada ~60s e nos níveis 4, 8, 12, 16..., um anel veloz de até 52 inimigos cerca o jogador (`2.2×` taxa de spawn e badge `ENXAME!` no HUD).
-- **Elites de Baú mais raros e recompensadores:** aparecem com muito menos frequência (após 65s, cooldown mínimo de 35s, máx. 1 ativo), mas concedem **2 a 3 poderes** no Baú do Olimpo (e **3 a 4 poderes** em Baús de Chefe!).
+| Ação | Teclado | Xbox / PlayStation |
+| --- | --- | --- |
+| Mover / Navegar | `WASD` / Setas | Analógico Esq. / D-Pad |
+| Confirmar | Clique / `1` `2` `3` | `A` / `✕` |
+| Esquiva / Voltar | `Shift` | `B` ou `LB` (`○` ou `L1`) |
+| Fúria Divina | `Espaço` / `E` | `Y`, `RB` ou `RT` (`△`, `R1` ou `R2`) |
+| Rerrolar (Level-Up) | `R` | `X` / `□` |
+| Herói / Fase (início) | Clique | `LB`/`RB` · `LT`/`RT` |
+| Iniciar / Pausar | `Esc` / `P` | `Start` / `Options` |
 
 ## 10 Armas e Evoluções Míticas
-
-Combine uma Arma Nv 5 com sua Relíquia correspondente (ao abrir um Baú do Olimpo ou no Level-Up):
 
 - **Lâminas do Caos** + *Brasa de Hefesto* → **Lâminas do Olimpo Infernal**
 - **Turbilhão de Correntes** + *Botas de Hermes* → **Tempestade de Correntes**
@@ -79,10 +66,6 @@ Combine uma Arma Nv 5 com sua Relíquia correspondente (ao abrir um Baú do Olim
 - **Jato de Poseidon** + *Coração de Titã* → **Maremoto do Olimpo**
 - **Escudo da Égide** + *Armadura Espartana* → **Égide de Atena**
 - **Corvos de Hades** + *Ímã das Almas* → **Legião do Submundo**
-
-## 5 Chefes cronometrados
-
-Minotauro Rei (`02:00`), Medusa Gorgona (`04:00`), Ciclope Colosso (`06:00`), Cérbero Alfa (`08:00`) e Titã do Caos (`10:00`, com opção de **Modo Infinito** após a vitória).
 
 ## Compilar a partir do código-fonte
 
